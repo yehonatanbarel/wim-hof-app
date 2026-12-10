@@ -5,6 +5,8 @@
 
 ## מצב נוכחי (עודכן 2026-12-10)
 - **שלבים 1 עד 4 הושלמו** ונבדקו בדפדפן (פירוט למטה). המשתמש עובר על שלב 4.
+- **נוסף תיעוד** (בלי שינוי בקוד האפליקציה): README.md, docs/about.html (+ about.css, about.js), ו-.vercelignore.
+  ראו "תיעוד" למטה.
 - **השלב הבא: שלב 5 – פריסה פרטית ב-Vercel** ובדיקה בטלפונים אמיתיים (ראו "שלב פריסה" למטה).
 - **git ו-GitHub: Claude לא מתעסק איתם בכלל.** המשתמש מנהל אותם בעצמו.
   לא מריצים פקודות git, לא יוצרים או עורכים `.gitignore`, ולא מבצעים init / commit / push / PR,
@@ -50,6 +52,7 @@
 - השמע מתחיל רק בתוך הלחיצה על "התחל" (iOS). ה-play() הראשון חייב לרוץ סינכרונית בתוך ה-handler.
 - Screen Wake Lock בזמן התרגול. אם לא נתמך, ממשיכים בלי.
 - הקשה כפולה עם pointer events: שתי הקשות תוך 400ms ובמרחק עד 60px. לא dblclick.
+  נגישות: גם Enter / רווח פעמיים על אזור ההקשה (click עם `detail === 0`).
   אין זום: touch-action: manipulation על ה-body, touch-action: none על אזור ההקשה.
 - הטיימר מחושב מ-performance.now() (בלי זמן ההשהיה). אסור לספור טיקים.
 
@@ -125,6 +128,9 @@ sw.js                 בשורש. VERSION + רשימת FILES (precache), cache-f
 favicon.ico           בשורש (16/32/48), מגרסת "הגודל הקטן" עם קווים עבים
 icons/                icon-192, icon-512, icon-maskable-512 (בלי הטבעת החיצונית), apple-touch-icon (180)
 vercel.json           כותרות אבטחה לפריסה (עוד לא נפרס)
+.vercelignore         מחריג מהפריסה את docs/, README.md, CLAUDE.md (הם כן ב-GitHub)
+README.md             תיעוד בעברית (לא חלק מהאפליקציה)
+docs/                 about.html + about.css + about.js: הסבר אינטראקטיבי (לא חלק מהאפליקציה)
 ```
 
 ## שלב 1 – מה הושלם (נבדק ב-Playwright, 390×844)
@@ -162,7 +168,7 @@ vercel.json           כותרות אבטחה לפריסה (עוד לא נפרס
 
 ## שלב 4 – מה הושלם (נבדק ב-Playwright/Chrome על localhost)
 - manifest: אין שגיאות ואין installability errors (CDP). ב-HTML: קישור עם `crossorigin="use-credentials"`
-  (בשביל ההתחברות של Vercel בעתיד), favicon, apple-touch-icon, `apple-mobile-web-app-capable`,
+  (בשביל ההתחברות של Vercel בעתיד), favicon, apple-touch-icon, `mobile-web-app-capable`, `apple-mobile-web-app-capable`,
   `apple-mobile-web-app-title`, `status-bar-style = black-translucent`.
 - אייקונים: רונדרו מה-SVG של הלוח AppIcon בכרום (מחוץ לפרויקט), ה-ico נבנה ב-Pillow. בפרויקט רק הקבצים הסופיים.
 - sw.js:
@@ -193,6 +199,23 @@ vercel.json           כותרות אבטחה לפריסה (עוד לא נפרס
   כי מעברי השמע בין הקבצים קורים בלי לחיצה), `Cache-Control: no-cache` ל-sw.js, ו-Content-Type ל-manifest.
 - אחרי הפריסה לבדוק: הכותרות בפועל, התקנה באנדרואיד ובאייפון, אופליין, Wake Lock, מתג שקט, שיחה נכנסת, זום בהקשה כפולה,
   ונעילת מסך. לבדוק גם שה-manifest נטען מאחורי ההתחברות של Vercel (`use-credentials`).
+- לוודא ש-.vercelignore עובד: הכתובות `/README.md`, `/CLAUDE.md` ו-`/docs/about.html` מחזירות 404 באתר,
+  וכל קבצי האפליקציה (כולל `design/tokens.css`, `audio/`, `icons/`) נטענים.
+
+## תיעוד (נוסף אחרי שלב 4)
+- **README.md:** מה האפליקציה עושה, בטיחות, זרימה, מבנה קבצים, הרצה מקומית, עדכון גרסה, אבטחה, החלטות, פריסה.
+  בלי כתובות, מיילים, שמות משתמש או פרטים אישיים.
+- **docs/about.html:** נפתח בלחיצה כפולה (file://), בלי שרת. סקריפט רגיל עם `defer` (לא ES module, כי מודולים לא עובדים
+  ב-file://). מקושר ל-`../design/tokens.css` ול-about.css. כל התוכן סטטי ב-HTML; about.js רק מציג/מסתיר
+  ומעדכן textContent (ו-createElementNS + setAttribute לסימוני ה-SVG בניסוי ההקשה). בלי inline, בלי משאבים חיצוניים.
+  חלקים: זרימה לחיצה, ניסוי הקשה כפולה (אותם 400ms / 60px כמו app.js), עץ קבצים, שכבות אבטחה (כולל בודק ערך
+  למונה, אותו regex כמו storage.js), סימולטור עדכון גרסה (7 צעדים), החלטות.
+- **CSP בדף התיעוד:** נשאר, קפדני יותר מהאפליקציה: `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'`.
+  נבדק ב-Chromium (Playwright) מ-file://: tokens.css, about.css ו-about.js נטענים, אין הפרות CSP ואין שגיאות בקונסול.
+  אם יום אחד הוא יחסום משהו ב-file://, מותר להסיר אותו מהדף הזה (הוא לא עולה לאתר).
+- **אם משנים התנהגות באפליקציה** (זמנים, קבצים, מפתחות, זרימה): לעדכן גם את README.md ואת docs/about.html (וגם
+  את הקבועים ב-about.js: `DOUBLE_TAP_MS`, `DOUBLE_TAP_DIST`, `parseCount`, וצעדי הסימולטור).
+- שינוי רק בקבצי התיעוד לא דורש שינוי `VERSION`. הם לא ב-`FILES` של sw.js.
 
 ## בדיקה מקומית
 - במחשב: `python -m http.server 8000 --bind 127.0.0.1` בלבד.

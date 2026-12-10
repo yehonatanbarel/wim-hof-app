@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>נשימה · איך זה עובד</title>
+<link rel="stylesheet" href="../design/tokens.css">
+<link rel="stylesheet" href="about.css">
+<script src="about.js" defer></script>
+</head>
+<body>
+
+<header class="hero">
+  <svg class="glow-mark" width="48" height="48" viewBox="0 0 40 40" aria-hidden="true">
+    <circle cx="20" cy="20" r="15" fill="none" stroke="#9EE8FF" stroke-width="1.6"></circle>
+    <circle cx="20" cy="20" r="2.4" fill="#D4F6FF"></circle>
+  </svg>
+  <h1 class="hero__title">נשימה</h1>
+  <p class="hero__lead">איך האפליקציה עובדת, מבפנים.</p>
+  <p class="hero__text">
+    אפליקציית ווב אישית לתרגול נשימות בשיטת Wim Hof. היא <strong>נגן</strong>: עוברת בין קבצי שמע מוכנים לפי סדר קבוע,
+    עם <strong>טיימר אחד</strong> בשלב ההחזקה. היא לא סופרת נשימות, אין לה שרת, והיא עובדת גם בלי אינטרנט.
+  </p>
+</header>
+
+<nav class="toc" aria-label="תוכן העניינים">
+  <a href="#flow">זרימת התרגול</a>
+  <a href="#tap">הקשה כפולה</a>
+  <a href="#files">קבצים</a>
+  <a href="#security">אבטחה</a>
+  <a href="#offline">אופליין ועדכונים</a>
+  <a href="#decisions">החלטות</a>
+</nav>
+
+<main class="page">
+
+  <aside class="safety-note" aria-label="בטיחות">
+    <p class="safety-note__title">לפני הכל: בטיחות</p>
+    <p>לא לתרגל במים, בנהיגה או בעמידה. לתרגל בישיבה או בשכיבה, במקום בטוח, ולהפסיק מיד אם יש סחרחורת או תחושה לא טובה.
+      מי שיש לו בעיה רפואית צריך להתייעץ עם רופא לפני שמתחיל. האפליקציה לא מחליפה ייעוץ רפואי.</p>
+  </aside>
+
+  <!-- ================= Flow ================= -->
+  <section id="flow" class="section">
+    <h2 class="section__title">זרימת התרגול</h2>
+    <p class="section__lead">תמיד 3 סבבים. לחצו על שלב כדי לראות איזה קובץ מתנגן, מה מוצג במסך, ומה מעביר לשלב הבא.</p>
+
+    <div class="flow" data-select-group="flow">
+      <button class="node node--edge" type="button" data-select="start">
+        <span class="node__name">התחל</span>
+        <span class="node__meta">טעינה ולחיצה</span>
+      </button>
+      <span class="flow__arrow" aria-hidden="true"></span>
+
+      <div class="flow__round">
+        <p class="flow__round-label">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"></path><path d="M20 4v4h-4"></path></svg>
+          סבב N מתוך 3 · חוזר 3 פעמים
+        </p>
+        <div class="flow__round-nodes">
+          <button class="node" type="button" data-select="breathing" aria-pressed="true">
+            <span class="node__step">1</span>
+            <span class="node__name">נשימות</span>
+            <span class="node__meta">כ-1:56</span>
+          </button>
+          <span class="flow__arrow" aria-hidden="true"></span>
+          <button class="node" type="button" data-select="hold">
+            <span class="node__step">2</span>
+            <span class="node__name">החזקה</span>
+            <span class="node__meta">טיימר ↑</span>
+          </button>
+          <span class="flow__arrow" aria-hidden="true"></span>
+          <button class="node" type="button" data-select="recovery">
+            <span class="node__step">3</span>
+            <span class="node__name">15 שניות</span>
+            <span class="node__meta">19 שנ'</span>
+          </button>
+        </div>
+      </div>
+      <span class="flow__arrow" aria-hidden="true"></span>
+
+      <button class="node node--edge" type="button" data-select="summary">
+        <span class="node__name">סיכום</span>
+        <span class="node__meta">אחרי סבב 3</span>
+      </button>
+    </div>
+
+    <p class="flow__events-label">יכול לקרות בכל שלב של התרגול:</p>
+    <div class="flow__events" data-select-group="flow">
+      <button class="node node--event" type="button" data-select="exit">
+        <span class="node__name">יציאה</span>
+        <span class="node__meta">כפתור ✕</span>
+      </button>
+      <button class="node node--event" type="button" data-select="interrupt">
+        <span class="node__name">הפרעה</span>
+        <span class="node__meta">שיחה, נעילה, רקע</span>
+      </button>
+    </div>
+
+    <div class="panel" data-panels="flow" aria-live="polite">
+
+      <div class="detail" data-panel="start" hidden>
+        <h3 class="detail__title">התחל</h3>
+        <dl class="facts">
+          <div><dt>לפני הלחיצה</dt><dd>כל 6 קבצי השמע נטענים מראש ל-Blob בזיכרון. עד שהם נטענים הכפתור לא פעיל ומציג "טוען...". אם הטעינה נכשלת: הודעה וכפתור "נסה שוב". הטעינה מתחילה כבר בזמן מסך הבטיחות.</dd></div>
+          <div><dt>בתוך הלחיצה</dt><dd>הכל רץ סינכרונית בתוך ה-handler, כי iOS מתיר להתחיל שמע רק בתוך לחיצה: הגדרת מצב שמע של "נגינה" (כדי לעקוף את מתג השקט), הכנת הדעיכה, ה-<code>play()</code> הראשון, ובקשת Wake Lock כדי שהמסך לא ייכבה.</dd></div>
+          <div><dt>מעבר הלאה</dt><dd>מיד: סבב 1, שלב הנשימות.</dd></div>
+        </dl>
+      </div>
+
+      <div class="detail" data-panel="breathing">
+        <h3 class="detail__title">1 · נשימות</h3>
+        <dl class="facts">
+          <div><dt>קובץ שמע</dt><dd><code>first_round.mp3</code> / <code>second_round.mp3</code> / <code>third_round.mp3</code> (לפי הסבב), כ-1:56. 30 נשימות מונחות.</dd></div>
+          <div><dt>במסך</dt><dd>"סבב N מתוך 3", כפתור יציאה, והמילה "נשימות" בגדול במרכז. אין אנימציה שמנסה לעקוב אחרי הקצב.</dd></div>
+          <div><dt>מעבר הלאה</dt><dd>כשהקובץ מגיע לסוף.</dd></div>
+        </dl>
+      </div>
+
+      <div class="detail" data-panel="hold" hidden>
+        <h3 class="detail__title">2 · החזקה</h3>
+        <dl class="facts">
+          <div><dt>קובץ שמע</dt><dd><code>retention_music.mp3</code>, 4:12, בלי לופ. אם המוזיקה נגמרת לפני ההקשה, הטיימר ממשיך בשקט.</dd></div>
+          <div><dt>במסך</dt><dd>"החזקה", טיימר שסופר כלפי מעלה (m:ss) והנחיה "הקש פעמיים כדי להמשיך". כל המסך הוא אזור הקשה. הטיימר מחושב מ-<code>performance.now()</code> ולא מספירת טיקים, ובלי זמן ההשהיה.</dd></div>
+          <div><dt>מעבר הלאה</dt><dd>הקשה כפולה בכל מקום במסך (אפשר לנסות <a href="#tap">למטה</a>). הטיימר נעצר ברגע ההקשה והזמן נשמר בזיכרון. המוזיקה דועכת תוך 400ms. המסך נשאר במצב "הקשה נקלטה" עם גל אור כ-900ms, ורק אז מוצג מסך ה-15 שניות. השמע לא מחכה לאנימציה.</dd></div>
+        </dl>
+      </div>
+
+      <div class="detail" data-panel="recovery" hidden>
+        <h3 class="detail__title">3 · 15 שניות</h3>
+        <dl class="facts">
+          <div><dt>קובץ שמע</dt><dd><code>fifteen_seconds_breath_hold.mp3</code>, 19 שנ': הנחיה לשאיפה עמוקה ואז 15 שניות החזקה.</dd></div>
+          <div><dt>במסך</dt><dd>"שאיפה עמוקה והחזקה" וטבעת שמתמלאת לפי ההתקדמות של קובץ השמע עצמו (<code>currentTime / duration</code>). אין מספר, כי ספירה של 15 הייתה יוצאת מסנכרון עם קובץ של 19 שניות.</dd></div>
+          <div><dt>מעבר הלאה</dt><dd>כשהקובץ מגיע לסוף: מיד הסבב הבא. אחרי סבב 3: הסיכום.</dd></div>
+        </dl>
+      </div>
+
+      <div class="detail" data-panel="summary" hidden>
+        <h3 class="detail__title">סיכום</h3>
+        <dl class="facts">
+          <div><dt>קובץ שמע</dt><dd><code>end_of_practice.mp3</code>, 14 שנ'. הסיכום מוצג ברגע שהקובץ מתחיל, והשמע ממשיך ברקע.</dd></div>
+          <div><dt>במסך</dt><dd>"התרגול הושלם" ושלושת זמני ההחזקה. הארוך ביותר מסומן לפי שניות שלמות, כמו שמוצג (בתיקו: הסבב הראשון). הזמנים לא נשמרים.</dd></div>
+          <div><dt>ספירה</dt><dd>זה הרגע היחיד שבו תרגול נספר: המונה עולה ב-1, פעם אחת בלבד לכל לחיצה על "התחל".</dd></div>
+          <div><dt>מעבר הלאה</dt><dd>"חזרה לבית" עוצר את השמע ומשחרר את ה-Wake Lock.</dd></div>
+        </dl>
+      </div>
+
+      <div class="detail" data-panel="exit" hidden>
+        <h3 class="detail__title">יציאה</h3>
+        <dl class="facts">
+          <div><dt>מה קורה</dt><dd>כפתור ✕ משהה מיד את השמע ואת הטיימר ופותח את החלון "לצאת מהתרגול?".</dd></div>
+          <div><dt>"המשך תרגול" או Esc</dt><dd>ממשיך מאותה נקודה בדיוק, באותו קובץ.</dd></div>
+          <div><dt>"יציאה"</dt><dd>חזרה לבית. התרגול לא נספר ולא נשמר.</dd></div>
+        </dl>
+      </div>
+
+      <div class="detail" data-panel="interrupt" hidden>
+        <h3 class="detail__title">הפרעה</h3>
+        <dl class="facts">
+          <div><dt>מה מזוהה</dt><dd>מעבר לרקע (<code>visibilitychange</code>), וגם מצב שבו המערכת עצרה את השמע בזמן שהמסך גלוי. שיחה נכנסת באייפון לא תמיד מעבירה לרקע, ולכן האפליקציה בודקת 10 פעמים בשנייה אם השמע שאמור להתנגן נעצר.</dd></div>
+          <div><dt>מה קורה</dt><dd>השהיה מלאה של השמע והטיימר, וחלון "התרגול הושהה". זמן ההשהיה לא נספר בהחזקה.</dd></div>
+          <div><dt>"המשך"</dt><dd>ממשיך מאותה נקודה. הלחיצה היא גם ה-gesture ש-iOS דורש כדי להפעיל שמע שוב. Esc לא עושה כלום: חייבים לבחור.</dd></div>
+        </dl>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= Double tap ================= -->
+  <section id="tap" class="section">
+    <h2 class="section__title">הקשה כפולה: נסו בעצמכם</h2>
+    <p class="section__lead">
+      בהחזקה העיניים בדרך כלל עצומות, ולכן כל המסך הוא אזור הקשה. הקשה כפולה = שתי הקשות תוך
+      <strong>400ms</strong> ובמרחק של עד <strong>60px</strong>. האפליקציה מזהה אותה בעצמה עם pointer events, ולא עם
+      <code>dblclick</code>: כך אין זום בטלפון, ויש שליטה מלאה בזמן ובמרחק.
+    </p>
+
+    <div class="tap-lab">
+      <div id="tap-pad" class="tap-pad" tabindex="0" role="button" aria-label="אזור לניסוי הקשה כפולה" aria-describedby="tap-result">
+        <svg id="tap-svg" class="tap-pad__svg" aria-hidden="true"></svg>
+        <p class="tap-pad__hint">הקישו כאן פעמיים</p>
+        <span id="tap-window" class="tap-window" aria-hidden="true"></span>
+      </div>
+      <div class="tap-readout">
+        <dl class="readout">
+          <div><dt>זמן בין ההקשות</dt><dd id="tap-dt" dir="ltr">–</dd></div>
+          <div><dt>מרחק</dt><dd id="tap-dist" dir="ltr">–</dd></div>
+          <div><dt>נקלטו</dt><dd id="tap-count">0</dd></div>
+        </dl>
+        <p id="tap-result" class="tap-result" data-result="idle">ממתין להקשה ראשונה</p>
+        <p class="tap-legend">העיגול המקווקו מסמן את טווח 60 הפיקסלים סביב ההקשה הראשונה, והפס מתרוקן במשך 400ms.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Files ================= -->
+  <section id="files" class="section">
+    <h2 class="section__title">מבנה הקבצים</h2>
+    <p class="section__lead">HTML, CSS ו-JavaScript נקיים. בלי npm, בלי ספריות ובלי build: מה שבתיקייה הוא מה שרץ. לחצו על קובץ.</p>
+
+    <div class="files">
+      <ul class="tree" data-select-group="files" dir="ltr">
+        <li><button type="button" class="tree__item" data-select="index" aria-pressed="true">index.html</button></li>
+        <li><button type="button" class="tree__item" data-select="manifest">manifest.webmanifest</button></li>
+        <li><button type="button" class="tree__item" data-select="sw">sw.js</button></li>
+        <li><button type="button" class="tree__item" data-select="vercel">vercel.json</button></li>
+        <li><button type="button" class="tree__item" data-select="vercelignore">.vercelignore</button></li>
+        <li><button type="button" class="tree__item" data-select="favicon">favicon.ico</button></li>
+        <li class="tree__dir">css/
+          <ul><li><button type="button" class="tree__item" data-select="appcss">app.css</button></li></ul>
+        </li>
+        <li class="tree__dir">design/
+          <ul><li><button type="button" class="tree__item" data-select="tokens">tokens.css</button></li></ul>
+        </li>
+        <li class="tree__dir">js/
+          <ul>
+            <li><button type="button" class="tree__item" data-select="appjs">app.js</button></li>
+            <li><button type="button" class="tree__item" data-select="practice">practice.js</button></li>
+            <li><button type="button" class="tree__item" data-select="audio">audio.js</button></li>
+            <li><button type="button" class="tree__item" data-select="storage">storage.js</button></li>
+          </ul>
+        </li>
+        <li class="tree__dir"><button type="button" class="tree__item" data-select="audiodir">audio/</button></li>
+        <li class="tree__dir"><button type="button" class="tree__item" data-select="icons">icons/</button></li>
+        <li class="tree__dir tree__dir--docs"><button type="button" class="tree__item" data-select="docs">docs/ · README.md · CLAUDE.md</button></li>
+      </ul>
+
+      <div class="panel" data-panels="files" aria-live="polite">
+        <div class="detail" data-panel="index">
+          <h3 class="detail__title" dir="ltr">index.html</h3>
+          <p>הדף היחיד של האפליקציה. כל המסכים נמצאים בו כ-<code>&lt;section hidden&gt;</code>, ו-JS רק מחליף איזה מהם גלוי. בו גם הפס העליון המשותף לתרגול, שלושת הדיאלוגים, ואלמנט ה-<code>&lt;audio id="player"&gt;</code> היחיד. בראשו ה-CSP כ-meta.</p>
+        </div>
+        <div class="detail" data-panel="manifest" hidden>
+          <h3 class="detail__title" dir="ltr">manifest.webmanifest</h3>
+          <p>מה שהופך את האתר לאפליקציה שאפשר להתקין: שם, עברית ו-RTL, פתיחה במסך מלא ולאורך, צבע רקע <code>#010204</code> ואייקונים. נטען עם <code>crossorigin="use-credentials"</code> כדי שיעבור את ההתחברות של Vercel.</p>
+        </div>
+        <div class="detail" data-panel="sw" hidden>
+          <h3 class="detail__title" dir="ltr">sw.js</h3>
+          <p>ה-service worker. מחזיק את <code>VERSION</code> ואת רשימת <code>FILES</code> (19 קבצים, כולל השמע), שומר אותם במטמון בהתקנה, מגיש מהמטמון קודם (cache-first), ומוחק מטמונים של גרסאות ישנות. נמצא בשורש כדי לשלוט בכל האתר. ראו <a href="#offline">אופליין ועדכונים</a>.</p>
+        </div>
+        <div class="detail" data-panel="vercel" hidden>
+          <h3 class="detail__title" dir="ltr">vercel.json</h3>
+          <p>כותרות האבטחה בפריסה: CSP (זהה ל-meta, ועוד <code>frame-ancestors 'none'</code>), <code>nosniff</code>, <code>no-referrer</code>, ו-<code>Permissions-Policy</code>. בנוסף: <code>sw.js</code> תמיד נבדק מול השרת (<code>no-cache</code>), וסוג תוכן נכון ל-manifest.</p>
+        </div>
+        <div class="detail" data-panel="vercelignore" hidden>
+          <h3 class="detail__title" dir="ltr">.vercelignore</h3>
+          <p>מונע מקבצי התיעוד (<code>docs/</code>, <code>README.md</code>, <code>CLAUDE.md</code>) לעלות לאתר. הם נשארים בקוד המקור בלבד.</p>
+        </div>
+        <div class="detail" data-panel="favicon" hidden>
+          <h3 class="detail__title" dir="ltr">favicon.ico</h3>
+          <p>האייקון בלשונית הדפדפן, בשלושה גדלים (16, 32, 48), בגרסה עם קווים עבים שנשארת ברורה גם בגודל קטן.</p>
+        </div>
+        <div class="detail" data-panel="appcss" hidden>
+          <h3 class="detail__title" dir="ltr">css/app.css</h3>
+          <p>כל העיצוב של האפליקציה, מעל הטוקנים. דורס שלושה ערכים: גופן המערכת במקום גופן חיצוני, ואזורי הבטיחות האמיתיים של המסך (<code>env(safe-area-inset-*)</code>). מבטל זום בהקשה כפולה (<code>touch-action</code>).</p>
+        </div>
+        <div class="detail" data-panel="tokens" hidden>
+          <h3 class="detail__title" dir="ltr">design/tokens.css</h3>
+          <p>שפת העיצוב "לילה וקרח": צבעים, גדלי טקסט, מרווחים, רדיוסים, זוהר ואנימציות, כולל כיבוד <code>prefers-reduced-motion</code>. גם הדף הזה בנוי עליו.</p>
+        </div>
+        <div class="detail" data-panel="appjs" hidden>
+          <h3 class="detail__title" dir="ltr">js/app.js</h3>
+          <p>המעטפת: מחליף מסכים, מנהל את הדיאלוגים, מזהה הקשה כפולה, מבקש ומשחרר Wake Lock, משהה במעבר לרקע, מנהל את הטעינה ואת "התחל", מסך הבטיחות, המונה ו"מחק נתונים", ורושם את ה-service worker.</p>
+        </div>
+        <div class="detail" data-panel="practice" hidden>
+          <h3 class="detail__title" dir="ltr">js/practice.js</h3>
+          <p>מכונת התרגול: הסדר הקבוע של הקבצים, טיימר ההחזקה, השהיה, המשך וביטול. כל התחלה או ביטול מעלים מונה דורות (<code>gen</code>), וכל צעד אסינכרוני ישן בודק אותו ונעצר. כך יציאה באמצע לא משאירה שום דבר רץ.</p>
+        </div>
+        <div class="detail" data-panel="audio" hidden>
+          <h3 class="detail__title" dir="ltr">js/audio.js</h3>
+          <p>טעינה מראש של הקבצים ל-Blob, נגינה דרך אלמנט <code>&lt;audio&gt;</code> יחיד, השהיה והמשך, דעיכה של 400ms (דרך <code>volume</code>, או דרך Web Audio באייפון), וזיהוי מצב שבו המערכת עצרה את השמע.</p>
+        </div>
+        <div class="detail" data-panel="storage" hidden>
+          <h3 class="detail__title" dir="ltr">js/storage.js</h3>
+          <p>הגישה היחידה ל-localStorage: שני מפתחות קבועים, כל גישה עטופה ב-try/catch, וגיבוי בזיכרון אם האחסון חסום. ראו <a href="#security">אבטחה</a>.</p>
+        </div>
+        <div class="detail" data-panel="audiodir" hidden>
+          <h3 class="detail__title" dir="ltr">audio/</h3>
+          <p>6 קבצי השמע: שלושת סבבי הנשימות, מוזיקת ההחזקה, קובץ ה-15 שניות וקובץ הסיום. כולם נשמרים במטמון של ה-service worker לשימוש אופליין.</p>
+        </div>
+        <div class="detail" data-panel="icons" hidden>
+          <h3 class="detail__title" dir="ltr">icons/</h3>
+          <p>אייקוני האפליקציה: 192 ו-512 פיקסלים, גרסת maskable (בלי הטבעת החיצונית, כדי שאנדרואיד יוכל לחתוך לצורה שלו), ו-apple-touch-icon לאייפון.</p>
+        </div>
+        <div class="detail" data-panel="docs" hidden>
+          <h3 class="detail__title" dir="ltr">docs/ · README.md · CLAUDE.md</h3>
+          <p>תיעוד בלבד, כולל הדף הזה. לא חלק מהאפליקציה: לא ברשימת <code>FILES</code> של ה-service worker, ולא עולים לאתר. שינוי בהם לא דורש שינוי <code>VERSION</code>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Security ================= -->
+  <section id="security" class="section">
+    <h2 class="section__title">שכבות האבטחה</h2>
+    <p class="section__lead">כל שכבה סוגרת דלת אחרת. לחצו על שכבה כדי לראות מה היא עושה ומה היא מונעת.</p>
+
+    <div class="layers">
+      <details class="layer">
+        <summary class="layer__head"><span class="layer__name">בלי תלויות ובלי בקשות חיצוניות</span><span class="layer__tag">הבסיס</span></summary>
+        <div class="layer__body">
+          <p><strong>מה:</strong> אין npm, ספריות, framework, CDN, גופנים חיצוניים, אנליטיקס או טלמטריה. כל בקשת רשת היא לקובץ של האפליקציה עצמה.</p>
+          <p><strong>מה זה מונע:</strong> קוד של מישהו אחר שמשתנה בלי ידיעתנו (התקפת שרשרת אספקה), דליפה של מידע על השימוש לצד שלישי, ותלות בשרתים חיצוניים.</p>
+        </div>
+      </details>
+
+      <details class="layer">
+        <summary class="layer__head"><span class="layer__name">Content Security Policy</span><span class="layer__tag">meta + כותרת</span></summary>
+        <div class="layer__body">
+          <p><strong>מה:</strong> רשימה שאומרת לדפדפן מאיפה מותר לטעון כל סוג משאב. מופיעה פעמיים, זהה: כ-meta ב-<code>index.html</code> וככותרת ב-<code>vercel.json</code>.</p>
+          <table class="csp">
+            <tbody>
+              <tr><th dir="ltr">default-src 'self'</th><td>ברירת מחדל: רק מהאתר עצמו.</td></tr>
+              <tr><th dir="ltr">script-src 'self'</th><td>סקריפטים רק מקבצים באתר. בלי inline ובלי eval, כך שגם טקסט זדוני שהגיע לדף לא ירוץ.</td></tr>
+              <tr><th dir="ltr">style-src 'self'</th><td>עיצוב רק מקבצי CSS. גם לא מאפיין <code>style</code> ב-HTML.</td></tr>
+              <tr><th dir="ltr">media-src 'self' blob:</th><td>שמע רק מהאתר, או מ-Blob שהאפליקציה עצמה יצרה מהקבצים שלה.</td></tr>
+              <tr><th dir="ltr">connect-src 'self'</th><td>אין לאן לשלוח מידע מחוץ לאתר.</td></tr>
+              <tr><th dir="ltr">object-src 'none'</th><td>בלי תוספים (plugins).</td></tr>
+              <tr><th dir="ltr">base-uri 'none'</th><td>אי אפשר לשנות את הכתובת שממנה מחושבים קישורים יחסיים.</td></tr>
+              <tr><th dir="ltr">form-action 'none'</th><td>אין טפסים, ואין לאן לשלוח אותם.</td></tr>
+              <tr><th dir="ltr">frame-ancestors 'none'</th><td>רק בכותרת: אתר אחר לא יכול להטמיע את האפליקציה ב-iframe (clickjacking).</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <details class="layer">
+        <summary class="layer__head"><span class="layer__name">כותרות נוספות</span><span class="layer__tag">vercel.json</span></summary>
+        <div class="layer__body">
+          <p><code>X-Content-Type-Options: nosniff</code>: הדפדפן לא "מנחש" סוג קובץ, ולכן קובץ לא יורץ כסקריפט אם הוא לא מוגדר ככזה.</p>
+          <p><code>Referrer-Policy: no-referrer</code>: כתובת האפליקציה לא נשלחת לאף אחד.</p>
+          <p><code>Permissions-Policy</code>: חוסם מראש מצלמה, מיקרופון, מיקום, חיישנים, Bluetooth, USB, תשלומים ועוד. Wake Lock מותר במפורש. autoplay לא נחסם, כי המעבר בין קבצי השמע קורה בלי לחיצה.</p>
+        </div>
+      </details>
+
+      <details class="layer">
+        <summary class="layer__head"><span class="layer__name">כללי קוד</span><span class="layer__tag">JS</span></summary>
+        <div class="layer__body">
+          <p><strong>מה:</strong> אין <code>innerHTML</code>, <code>outerHTML</code>, <code>insertAdjacentHTML</code> או <code>document.write</code>. טקסט נכנס רק דרך <code>textContent</code>. אין <code>eval</code> ואין <code>alert</code>/<code>confirm</code>: כל החלונות הם <code>&lt;dialog&gt;</code> של האפליקציה.</p>
+          <p><strong>מה זה מונע:</strong> הזרקת HTML או קוד (XSS), גם אם ערך לא צפוי יגיע לדף.</p>
+        </div>
+      </details>
+
+      <details class="layer">
+        <summary class="layer__head"><span class="layer__name">מה נשמר במכשיר</span><span class="layer__tag">localStorage</span></summary>
+        <div class="layer__body">
+          <p><strong>רק שני מפתחות:</strong></p>
+          <ul class="plain">
+            <li><code dir="ltr">neshima.completedCount</code>: כמה תרגולים הושלמו עד הסוף.</li>
+            <li><code dir="ltr">neshima.safetySeen</code>: <code>'1'</code> אם מסך הבטיחות הוצג. כל ערך אחר נחשב "לא הוצג".</li>
+          </ul>
+          <p>זמני ההחזקה לא נשמרים, ואין היסטוריה. אם האחסון חסום, הערכים נשמרים בזיכרון לזמן הפתיחה, והאפליקציה עובדת רגיל.</p>
+          <p><strong>הערך של המונה נבדק בכל קריאה:</strong> רק מספר שלם לא שלילי (1 עד 15 ספרות, ובטווח הבטוח של JS) מתקבל. כל דבר אחר נחשב 0. נסו:</p>
+          <div class="validator">
+            <label class="validator__label" for="count-input">ערך שנמצא באחסון</label>
+            <input id="count-input" class="validator__input" type="text" dir="ltr" value="7" autocomplete="off" spellcheck="false">
+            <p class="validator__out">מוצג כ: <output id="count-output" for="count-input">7</output></p>
+            <p class="validator__try">אפשר לנסות: <span dir="ltr">-3 · 1.5 · abc · 1e3 · 0x10 · " 7"</span></p>
+          </div>
+        </div>
+      </details>
+
+      <details class="layer">
+        <summary class="layer__head"><span class="layer__name">בלי הרשאות, בלי שרת, בלי סודות</span><span class="layer__tag">פרטיות</span></summary>
+        <div class="layer__body">
+          <p>האפליקציה לא מבקשת שום הרשאה (Wake Lock לא דורש הרשאה). אין שרת, אין חשבון משתמש ואין סנכרון, ולכן אין מה לפרוץ אליו. בקוד אין מפתחות או סיסמאות.</p>
+          <p>בפריסה, האתר עצמו פרטי: מוגן ב-Vercel Authentication.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ================= Offline & updates ================= -->
+  <section id="offline" class="section">
+    <h2 class="section__title">אופליין ועדכונים</h2>
+    <p class="section__lead">
+      ה-service worker שומר את כל 19 הקבצים (כולל השמע) במטמון בשם <code>neshima-VERSION</code>, ומגיש אותם משם גם בלי אינטרנט.
+      עברו צעד אחר צעד על מה שקורה כשמעלים גרסה חדשה.
+    </p>
+
+    <div class="sim">
+      <div class="sim__board">
+        <div class="sim__cell">
+          <p class="sim__label">בשרת</p>
+          <p id="sim-server" class="sim__value" dir="ltr">v1</p>
+        </div>
+        <div class="sim__cell">
+          <p class="sim__label">גרסה פעילה</p>
+          <p id="sim-active" class="sim__value" dir="ltr">v1</p>
+        </div>
+        <div class="sim__cell">
+          <p class="sim__label">גרסה ממתינה</p>
+          <p id="sim-waiting" class="sim__value" dir="ltr">–</p>
+        </div>
+        <div class="sim__cell">
+          <p class="sim__label">מטמונים</p>
+          <p id="sim-caches" class="sim__value sim__value--sm" dir="ltr">neshima-v1</p>
+        </div>
+        <div class="sim__cell">
+          <p class="sim__label">במסך</p>
+          <p id="sim-screen" class="sim__value sim__value--sm">בית</p>
+        </div>
+      </div>
+
+      <div class="sim__story">
+        <p id="sim-step" class="sim__step">צעד 1 מתוך 7</p>
+        <h3 id="sim-title" class="sim__title">מצב רגיל</h3>
+        <p id="sim-text" class="sim__text">גרסה v1 מותקנת. כל הקבצים במטמון, והאפליקציה עובדת גם בלי אינטרנט.</p>
+      </div>
+
+      <div class="sim__controls">
+        <button id="sim-prev" class="btn btn--secondary" type="button">הקודם</button>
+        <div id="sim-dots" class="sim__dots" aria-hidden="true"></div>
+        <button id="sim-next" class="btn btn--primary" type="button">הבא</button>
+      </div>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <h3 class="card__title">cache-first</h3>
+        <p>בקשת GET מאותו אתר נענית מהמטמון, ורק אם הקובץ לא שם הולכת לרשת. קובץ שלא ברשימה לא נשמר. בקשות חלקיות (Range) הולכות לרשת כמו שהן.</p>
+      </div>
+      <div class="card">
+        <h3 class="card__title">הכל או כלום</h3>
+        <p>ההתקנה מורידה את כל הקבצים, תוך עקיפת המטמון של הדפדפן. אם קובץ אחד נכשל, ההתקנה כולה נכשלת והדפדפן ינסה שוב. המטמון אף פעם לא חצי מלא.</p>
+      </div>
+      <div class="card">
+        <h3 class="card__title">איך מעדכנים</h3>
+        <p>משנים את <code>VERSION</code> ב-<code>sw.js</code>. קובץ חדש או קובץ ששמו השתנה: מעדכנים גם את <code>FILES</code>. בלי שינוי <code>VERSION</code> הטלפון ימשיך להגיש את הקבצים הישנים.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Decisions ================= -->
+  <section id="decisions" class="section">
+    <h2 class="section__title">החלטות ולמה</h2>
+    <p class="section__lead">ההחלטות המרכזיות שהתקבלו במהלך הבנייה. הפירוט המלא נמצא ב-CLAUDE.md.</p>
+
+    <div class="decisions">
+      <details class="decision"><summary>גופן המערכת בלבד</summary>
+        <p>העיצוב המקורי השתמש ב-Heebo מ-Google Fonts. גופן חיצוני הוא בקשת רשת חיצונית, וקבצי גופן מקומיים הם עוד משקל. גופן המערכת נראה טוב, בעיקר באייפון.</p></details>
+      <details class="decision"><summary>טבעת בלי מספר במסך ה-15 שניות</summary>
+        <p>הקובץ אורך 19 שניות כולל ההנחיה. ספירה של 15 הייתה יוצאת מסנכרון עם הקול, ולכן הטבעת עוקבת אחרי הקובץ עצמו.</p></details>
+      <details class="decision"><summary>כל הפרעה = השהיה מלאה ודיאלוג</summary>
+        <p>שיחה, נעילה או מעבר אפליקציה משהים שמע וטיימר. "המשך" ממשיך מאותה נקודה, והלחיצה היא גם מה ש-iOS דורש כדי לנגן שוב. זמן ההשהיה לא נספר.</p></details>
+      <details class="decision"><summary>"מחק נתונים" מוחק גם את סימון מסך הבטיחות</summary>
+        <p>מחיקה מחזירה את האפליקציה למצב של פתיחה ראשונה, ולכן מיד אחריה מוצג שוב מסך הבטיחות.</p></details>
+      <details class="decision"><summary>השמע נטען ל-Blob, ולכן <code>media-src blob:</code></summary>
+        <p>כך יודעים בוודאות שכל הקבצים נטענו לפני ש"התחל" פעיל, ואין עצירות באמצע. זו ההחלשה היחידה של ה-CSP, והיא אושרה במפורש.</p></details>
+      <details class="decision"><summary>חלון היציאה משהה את התרגול</summary>
+        <p>לחיצה בטעות על ✕ לא אמורה לעלות בהחזקה. "המשך תרגול" או Esc ממשיכים, ו"יציאה" חוזר לבית בלי שמירה.</p></details>
+      <details class="decision"><summary>אלמנט <code>&lt;audio&gt;</code> יחיד, ומתג השקט באייפון</summary>
+        <p>באייפון, אלמנט שהופעל בלחיצה יכול להמשיך לנגן קבצים נוספים בלי לחיצה. מצב שמע "playback" מנסה לעקוף את מתג השקט, ובכל זאת נשארה בבית תזכורת לבדוק אותו.</p></details>
+      <details class="decision"><summary>במסך הנשימות רק המילה "נשימות"</summary>
+        <p>עיגול פועם היה מנסה לעקוב אחרי קצב שהאפליקציה לא יודעת. הוסר, וההנחיה מגיעה מהשמע.</p></details>
+      <details class="decision"><summary>"הארוך ביותר" לפי שניות שלמות</summary>
+        <p>ההשוואה היא לפי מה שמוצג. אחרת שני זמנים שנראים זהים (למשל 1:30 ו-1:30) היו מסומנים באופן שנראה שרירותי. בתיקו מסומן הסבב הראשון.</p></details>
+      <details class="decision"><summary>גל האור אחרי ההקשה (900ms)</summary>
+        <p>אישור ברור שההקשה נקלטה. זו תצוגה בלבד: הטיימר נעצר בהקשה והשמע ממשיך מיד. יציאה או השהיה בזמן הזה מציגות מיד את המסך האמיתי.</p></details>
+      <details class="decision"><summary>המונה בבית</summary>
+        <p>ב-0 השורה מוסתרת, ב-1 "תרגול אחד הושלם", ומ-2 "X תרגולים הושלמו". תרגול שנעצר באמצע לא נספר.</p></details>
+      <details class="decision"><summary>עדכון גרסה רק בפתיחה, ורק בבית</summary>
+        <p>אף פעם לא באמצע תרגול. גרסה חדשה ממתינה, ונכנסת לתוקף בפתיחה הבאה עם רענון אחד. אין <code>clients.claim()</code>, כך שדף פתוח לא מוחלף באמצע.</p></details>
+      <details class="decision"><summary>בלי persistent storage</summary>
+        <p>ב-Firefox הבקשה הזו מקפיצה חלון הרשאה, והאפליקציה לא מבקשת הרשאות.</p></details>
+      <details class="decision"><summary>הקשה כפולה עצמאית, לא <code>dblclick</code></summary>
+        <p><code>dblclick</code> בטלפון לא אמין ומתנגש עם זום בהקשה כפולה. זיהוי עצמאי עם pointer events נותן 400ms ו-60px קבועים, והזום מבוטל ב-<code>touch-action</code>.</p></details>
+      <details class="decision"><summary>טיימר מ-<code>performance.now()</code></summary>
+        <p>ספירת טיקים מצטברת לסטייה, במיוחד כשהדפדפן מאט טיימרים. מדידת זמן אמיתי, פחות זמן ההשהיה, תמיד מדויקת.</p></details>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <p>נשימה · דף תיעוד. לא חלק מהאפליקציה ולא עולה לאתר.</p>
+</footer>
+
+</body>
+</html>
