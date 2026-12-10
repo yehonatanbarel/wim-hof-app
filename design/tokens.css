@@ -1,0 +1,111 @@
+/* ============================================================
+   נשימה · Design tokens — "לילה וקרח"
+   Pure CSS, no external resources. RTL, Hebrew.
+   ============================================================ */
+:root {
+  /* ---------- Color ---------- */
+  --c-night-900: #0A1830;   /* top of the night gradient */
+  --c-night-950: #050B17;   /* middle of the night gradient */
+  --c-black: #010204;       /* practice screens background */
+  --c-surface: #0F1E36;     /* dialogs, cards */
+  --c-surface-2: #16294A;   /* raised elements, secondary buttons */
+  --c-line: #1B2E4A;        /* borders, dividers */
+
+  --c-ice: #9EE8FF;         /* the single accent */
+  --c-ice-bright: #D4F6FF;  /* glowing text on the accent */
+  --c-ice-deep: #3FA9CC;    /* inactive / disabled accent */
+  --c-on-ice: #03121E;      /* text on an ice-filled button */
+
+  --c-text: #E8EEF6;        /* primary text */
+  --c-text-2: #9FB1C8;      /* secondary text */
+  --c-text-3: #6B819F;      /* faint text & practice-screen UI (5.2:1 on black) */
+  --c-danger: #FF9C8F;      /* destructive action only */
+
+  --c-scrim: rgba(1, 2, 4, 0.78);
+  --c-ice-a08: rgba(158, 232, 255, 0.08);
+  --c-ice-a16: rgba(158, 232, 255, 0.16);
+  --c-ice-a30: rgba(158, 232, 255, 0.30);
+
+  --grad-night: linear-gradient(180deg, #0A1830 0%, #050B17 55%, #010204 100%);
+
+  /* ---------- Glow ---------- */
+  --glow-sm: 0 0 12px rgba(158, 232, 255, 0.35);
+  --glow-md: 0 0 32px rgba(158, 232, 255, 0.30), 0 0 2px rgba(158, 232, 255, 0.60);
+  --glow-text: 0 0 28px rgba(158, 232, 255, 0.45);
+
+  /* ---------- Type ---------- */
+  /* Heebo (SIL OFL) — self-host woff2 files in /fonts in production */
+  --font: 'Heebo', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  --fw-thin: 100;
+  --fw-extralight: 200;
+  --fw-light: 300;
+  --fw-regular: 400;
+  --fw-medium: 500;
+
+  --fs-timer: 120px;
+  --fs-display: 48px;
+  --fs-title: 28px;
+  --fs-lead: 22px;
+  --fs-body: 17px;
+  --fs-small: 15px;
+  --fs-caption: 13px;
+
+  --lh-tight: 1;
+  --lh-heading: 1.2;
+  --lh-body: 1.5;
+  --ls-wide: 0.04em;
+
+  /* ---------- Spacing (4px base) ---------- */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+
+  /* ---------- Radius ---------- */
+  --r-sm: 12px;
+  --r-md: 20px;
+  --r-lg: 28px;
+  --r-full: 999px;
+
+  /* ---------- Sizes ---------- */
+  --tap-min: 48px;
+  --btn-h: 56px;
+  --start-size: 184px;
+  --exit-size: 48px;
+
+  /* ---------- Safe areas ----------
+     Mockup values. In production use:
+     --safe-top: max(env(safe-area-inset-top), 24px);
+     --safe-bottom: max(env(safe-area-inset-bottom), 16px);
+     (needs <meta name="viewport" content="..., viewport-fit=cover">) */
+  --safe-top: 59px;
+  --safe-bottom: 34px;
+  --gutter: 24px;
+
+  /* ---------- Motion ---------- */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-fast: 160ms;
+  --dur-ripple: 900ms;
+  --dur-breath: 8s;
+}
+
+@keyframes n-breath {
+  0%, 100% { transform: scale(0.86); opacity: 0.55; }
+  50% { transform: scale(1.04); opacity: 1; }
+}
+@keyframes n-ripple {
+  from { transform: scale(0.35); opacity: 0.7; }
+  to { transform: scale(3.4); opacity: 0; }
+}
+@keyframes n-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+}

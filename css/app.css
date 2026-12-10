@@ -1,0 +1,313 @@
+/* נשימה – app styles. Builds on design/tokens.css. No inline styles anywhere (CSP). */
+
+/* ---------- Overrides of design tokens ---------- */
+:root {
+  /* Decision: system font only, no font files */
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  /* Real safe areas instead of the mockup values */
+  --safe-top: max(env(safe-area-inset-top), 24px);
+  --safe-bottom: max(env(safe-area-inset-bottom), 16px);
+  color-scheme: dark;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--c-black);
+  color: var(--c-text);
+  font-family: var(--font);
+}
+
+body {
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;          /* no double-tap zoom */
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+button { font: inherit; color: inherit; cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 2px solid var(--c-ice); outline-offset: 3px; }
+
+.spacer { flex: 1 1 0; }
+
+/* ---------- Screens ---------- */
+.screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.screen--night {
+  background: var(--grad-night);
+  padding: calc(var(--safe-top) + var(--s-7)) var(--gutter) calc(var(--safe-bottom) + var(--s-4));
+}
+
+.screen--practice {
+  background: var(--c-black);
+  justify-content: center;
+  gap: var(--s-6);
+}
+
+/* ---------- Home ---------- */
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.brand__title {
+  margin: 0;
+  font-size: var(--fs-display);
+  font-weight: var(--fw-extralight);
+  line-height: var(--lh-heading);
+  letter-spacing: var(--ls-wide);
+  color: var(--c-ice-bright);
+}
+
+.start-btn {
+  width: var(--start-size);
+  height: var(--start-size);
+  border-radius: var(--r-full);
+  border: 1.5px solid var(--c-ice);
+  background: var(--c-ice-a08);
+  color: var(--c-ice-bright);
+  font-size: var(--fs-title);
+  font-weight: var(--fw-light);
+  letter-spacing: var(--ls-wide);
+}
+
+.start-btn:disabled {
+  border-color: rgba(63, 169, 204, 0.45);
+  background: rgba(158, 232, 255, 0.03);
+  color: var(--c-text-3);
+  font-size: var(--fs-lead);
+}
+
+.load-error {
+  margin: var(--s-4) 0 0;
+  font-size: var(--fs-small);
+  color: var(--c-danger);
+  text-align: center;
+}
+
+.silent-note {
+  margin: 0;
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);
+  color: var(--c-text-3);
+}
+
+/* ---------- Practice: shared top bar ---------- */
+.practice-bar {
+  position: fixed;
+  z-index: 10;
+  top: calc(var(--safe-top) + var(--s-2));
+  left: var(--s-4);
+  right: var(--s-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;   /* taps fall through to the hold area… */
+}
+
+.round-label {
+  margin: 0;
+  padding-inline-start: var(--s-2);
+  font-size: var(--fs-caption);
+  letter-spacing: var(--ls-wide);
+  color: var(--c-text-3);
+}
+
+.exit-btn {
+  pointer-events: auto;   /* …except on the exit button */
+  width: var(--exit-size);
+  height: var(--exit-size);
+  padding: 0;
+  border-radius: var(--r-full);
+  border: 1px solid var(--c-line);
+  background: transparent;
+  color: var(--c-text-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.phase-label {
+  margin: 0;
+  font-size: var(--fs-small);
+  font-weight: var(--fw-light);
+  letter-spacing: var(--ls-wide);
+  color: var(--c-text-2);
+}
+
+/* ---------- Breathing: a single large label, nothing else ---------- */
+.breath-label {
+  margin: 0;
+  font-size: var(--fs-display);
+  font-weight: var(--fw-extralight);
+  line-height: var(--lh-heading);
+  letter-spacing: var(--ls-wide);
+  color: var(--c-ice-bright);
+}
+
+/* ---------- Hold: the whole screen is the tap area ---------- */
+.hold-area {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  touch-action: none;     /* no zoom, no scroll on the tap area */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3);
+}
+
+.hold-timer {
+  font-size: var(--fs-timer);
+  font-weight: var(--fw-thin);
+  line-height: var(--lh-tight);
+  font-variant-numeric: tabular-nums;
+  color: var(--c-ice-bright);
+}
+
+.hold-hint {
+  position: absolute;
+  bottom: calc(var(--safe-bottom) + var(--s-6));
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: var(--fs-caption);
+  color: var(--c-text-3);
+}
+
+/* ---------- Recovery: ring follows the audio file's progress ---------- */
+.progress-ring { transform: rotate(-90deg); }
+.progress-ring__track { fill: none; stroke: #0E1A2C; stroke-width: 2; }
+.progress-ring__bar {
+  fill: none;
+  stroke: var(--c-ice);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  transition: stroke-dashoffset 120ms linear;
+}
+
+/* ---------- Summary ---------- */
+.summary-title {
+  margin: var(--s-5) 0 var(--s-2);
+  font-size: var(--fs-title);
+  font-weight: var(--fw-light);
+  color: var(--c-ice-bright);
+}
+
+.summary-sub {
+  margin: 0 0 var(--s-6);
+  font-size: var(--fs-small);
+  color: var(--c-text-2);
+}
+
+.summary-list {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.summary-row {
+  height: 76px;
+  padding: 0 var(--s-5);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: var(--r-md);
+  background: rgba(15, 30, 54, 0.6);
+  border: 1px solid var(--c-line);
+  font-size: var(--fs-body);
+  color: var(--c-text-2);
+}
+
+.summary-row.is-longest { border-color: rgba(158, 232, 255, 0.5); color: var(--c-text); }
+
+.summary-time {
+  font-size: 34px;
+  font-weight: var(--fw-extralight);
+  font-variant-numeric: tabular-nums;
+  color: var(--c-text);
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  height: var(--btn-h);
+  padding: 0 var(--s-5);
+  border-radius: var(--r-full);
+  font-size: var(--fs-body);
+}
+
+.btn--primary {
+  border: none;
+  background: var(--c-ice);
+  color: var(--c-on-ice);
+  font-weight: var(--fw-medium);
+}
+
+.btn--secondary {
+  border: 1px solid var(--c-line);
+  background: transparent;
+  color: var(--c-text-2);
+}
+
+.btn--wide { width: 100%; }
+
+/* ---------- Dialogs (in-app, never alert/confirm) ---------- */
+.dialog {
+  width: calc(100% - 2 * var(--gutter));
+  max-width: 420px;
+  padding: var(--s-6) var(--s-5) var(--s-5);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-lg);
+  background: var(--c-surface);
+  color: var(--c-text);
+}
+
+.dialog::backdrop { background: var(--c-scrim); }
+
+.dialog__title {
+  margin: 0 0 var(--s-2);
+  font-size: var(--fs-lead);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-heading);
+}
+
+.dialog__text {
+  margin: 0 0 var(--s-5);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--c-text-2);
+}
+
+.dialog__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}

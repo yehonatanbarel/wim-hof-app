@@ -1,0 +1,18 @@
+# Leftovers from browser testing (Playwright)
+.playwright-mcp/
+
+# Operating system files
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Personal editor and Claude Code settings
+.vscode/
+.claude/settings.local.json
+
+# Vercel (for the future deployment stage)
+.vercel/
+
+# Just in case – secrets never go in the repo
+.env
+.env.*
