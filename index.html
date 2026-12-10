@@ -13,20 +13,64 @@
 </head>
 <body>
 
+<!-- ===== Safety (first launch, and again after "delete data") ===== -->
+<section id="screen-safety" class="screen screen--night screen--safety" hidden>
+  <svg class="glow-mark" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+    <circle cx="20" cy="20" r="15" fill="none" stroke="#9EE8FF" stroke-width="1.6"></circle>
+    <circle cx="20" cy="20" r="2.4" fill="#D4F6FF"></circle>
+  </svg>
+  <h1 class="safety-title">לפני שמתחילים</h1>
+  <p class="safety-sub">כמה דברים חשובים לבטיחות שלך.</p>
+  <ul class="safety-list">
+    <li class="safety-item">
+      <span class="safety-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M5.6 5.6l12.8 12.8"></path></svg>
+      </span>
+      <p class="safety-text">לא לתרגל במים, בנהיגה או בעמידה.</p>
+    </li>
+    <li class="safety-item">
+      <span class="safety-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h18"></path><path d="M5 17v-4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4"></path><path d="M5 17v3M19 17v3"></path><circle cx="8.5" cy="7.5" r="2"></circle></svg>
+      </span>
+      <p class="safety-text">לתרגל בישיבה או בשכיבה, במקום בטוח.</p>
+    </li>
+    <li class="safety-item">
+      <span class="safety-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="6" width="3" height="12" rx="1"></rect><rect x="14" y="6" width="3" height="12" rx="1"></rect></svg>
+      </span>
+      <p class="safety-text">להפסיק מיד אם יש סחרחורת או תחושה לא טובה.</p>
+    </li>
+  </ul>
+  <div class="spacer"></div>
+  <button id="safety-ok" class="btn btn--primary btn--wide" type="button">הבנתי</button>
+</section>
+
 <!-- ===== Home ===== -->
-<section id="screen-home" class="screen screen--night">
+<section id="screen-home" class="screen screen--night" hidden>
   <header class="brand">
-    <svg class="brand__mark" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+    <svg class="glow-mark" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
       <circle cx="20" cy="20" r="15" fill="none" stroke="#9EE8FF" stroke-width="1.6"></circle>
       <circle cx="20" cy="20" r="2.4" fill="#D4F6FF"></circle>
     </svg>
     <h1 class="brand__title">נשימה</h1>
   </header>
   <div class="spacer"></div>
-  <button id="start-btn" class="start-btn" type="button" disabled>טוען...</button>
+  <div id="start-wrap" class="start-wrap" data-state="loading">
+    <span class="start-ring start-ring--outer" aria-hidden="true"></span>
+    <span class="start-ring start-ring--inner" aria-hidden="true"></span>
+    <svg class="start-spinner" width="200" height="200" viewBox="0 0 200 200" aria-hidden="true">
+      <circle cx="100" cy="100" r="97" fill="none" stroke="#9EE8FF" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="90 520" opacity=".7"></circle>
+    </svg>
+    <button id="start-btn" class="start-btn" type="button" disabled aria-busy="true">טוען...</button>
+  </div>
   <p id="load-error" class="load-error" hidden>טעינת השמע נכשלה. לחץ כדי לנסות שוב.</p>
+  <p id="practice-count" class="practice-count" hidden><span id="practice-count-num" class="practice-count__num">0</span><span id="practice-count-text"> תרגולים הושלמו</span></p>
   <div class="spacer"></div>
-  <p class="silent-note">ודא שהטלפון לא במצב שקט</p>
+  <p class="silent-note">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg>
+    ודא שהטלפון לא במצב שקט
+  </p>
+  <button id="delete-btn" class="link-btn" type="button">מחק נתונים</button>
 </section>
 
 <!-- ===== Practice: top bar (shared by breathing / hold / recovery) ===== -->
@@ -44,10 +88,18 @@
 
 <!-- ===== Practice: hold (the whole screen is the tap area) ===== -->
 <section id="screen-hold" class="screen screen--practice" hidden>
+  <div class="tap-glow" aria-hidden="true">
+    <span class="tap-ring tap-ring--outer"></span>
+    <span class="tap-ring tap-ring--inner"></span>
+    <span class="ripple"></span>
+  </div>
   <button id="hold-area" class="hold-area" type="button" aria-label="החזקה. הקש פעמיים כדי להמשיך">
     <span class="phase-label">החזקה</span>
     <span id="hold-timer" class="hold-timer" dir="ltr">0:00</span>
-    <span class="hold-hint">הקש פעמיים כדי להמשיך</span>
+    <span class="hold-hint">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="12" r="3"></circle><circle cx="15" cy="12" r="3"></circle></svg>
+      הקש פעמיים כדי להמשיך
+    </span>
   </button>
 </section>
 
@@ -57,17 +109,21 @@
     <circle class="progress-ring__track" cx="104" cy="104" r="100"></circle>
     <circle id="recovery-ring" class="progress-ring__bar" cx="104" cy="104" r="100" pathLength="1" stroke-dashoffset="1"></circle>
   </svg>
-  <p class="phase-label">שאיפה עמוקה והחזקה</p>
+  <p class="recovery-label">שאיפה עמוקה והחזקה</p>
 </section>
 
 <!-- ===== Summary ===== -->
-<section id="screen-summary" class="screen screen--night" hidden>
+<section id="screen-summary" class="screen screen--night screen--summary" hidden>
+  <svg class="glow-mark glow-mark--lg" width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
+    <circle cx="24" cy="24" r="20" fill="none" stroke="#9EE8FF" stroke-width="1.6"></circle>
+    <path d="M16 24.5l5.5 5.5L32.5 19" fill="none" stroke="#D4F6FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+  </svg>
   <h1 class="summary-title">התרגול הושלם</h1>
   <p class="summary-sub">זמני ההחזקה</p>
   <ul class="summary-list">
-    <li id="summary-1" class="summary-row"><span>סבב 1</span><span class="summary-time" dir="ltr">0:00</span></li>
-    <li id="summary-2" class="summary-row"><span>סבב 2</span><span class="summary-time" dir="ltr">0:00</span></li>
-    <li id="summary-3" class="summary-row"><span>סבב 3</span><span class="summary-time" dir="ltr">0:00</span></li>
+    <li id="summary-1" class="summary-row"><span class="summary-name">סבב 1<span class="summary-badge">הארוך ביותר</span></span><span class="summary-time" dir="ltr">0:00</span></li>
+    <li id="summary-2" class="summary-row"><span class="summary-name">סבב 2<span class="summary-badge">הארוך ביותר</span></span><span class="summary-time" dir="ltr">0:00</span></li>
+    <li id="summary-3" class="summary-row"><span class="summary-name">סבב 3<span class="summary-badge">הארוך ביותר</span></span><span class="summary-time" dir="ltr">0:00</span></li>
   </ul>
   <div class="spacer"></div>
   <button id="home-btn" class="btn btn--primary btn--wide" type="button">חזרה לבית</button>
@@ -89,6 +145,16 @@
   <div class="dialog__actions">
     <button id="pause-continue" class="btn btn--primary" type="button" autofocus>המשך</button>
     <button id="pause-exit" class="btn btn--secondary" type="button">יציאה</button>
+  </div>
+</dialog>
+
+<!-- Delete data: resets the practice count and the safety flag -->
+<dialog id="delete-dialog" class="dialog dialog--delete" aria-labelledby="delete-title" aria-describedby="delete-desc">
+  <h2 id="delete-title" class="dialog__title">למחוק את כל הנתונים?</h2>
+  <p id="delete-desc" class="dialog__text">לא ניתן לשחזר.</p>
+  <div class="dialog__actions dialog__actions--row">
+    <button id="delete-cancel" class="btn btn--outline" type="button" autofocus>ביטול</button>
+    <button id="delete-confirm" class="btn btn--danger" type="button">מחק</button>
   </div>
 </dialog>
 

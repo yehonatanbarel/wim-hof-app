@@ -66,14 +66,15 @@ export class Practice {
     this.audio.stop();
   }
 
-  // Called by the double-tap detector.
+  // Called by the double-tap detector. Returns true if the tap ended the hold.
   doubleTap() {
-    if (this.phase !== 'hold' || this.paused || !this.tapResolve) return;
+    if (this.phase !== 'hold' || this.paused || !this.tapResolve) return false;
     this.times.push(this._holdElapsed()); // stop the clock at the tap itself
     this.holdRunning = false;
     const resolve = this.tapResolve;
     this.tapResolve = null;
     resolve();
+    return true;
   }
 
   async _run(gen) {

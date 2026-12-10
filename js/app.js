@@ -1,10 +1,12 @@
 // App shell: screens, dialogs, double-tap detection, wake lock, background handling.
 import { AudioPlayer } from './audio.js';
 import { Practice, formatTime } from './practice.js';
+import * as store from './storage.js';
 
 const $ = (id) => document.getElementById(id);
 
 const screens = {
+  safety: $('screen-safety'),
   home: $('screen-home'),
   breathing: $('screen-breathing'),
   hold: $('screen-hold'),
@@ -13,6 +15,7 @@ const screens = {
 };
 const PRACTICE_SCREENS = ['breathing', 'hold', 'recovery'];
 
+const startWrap = $('start-wrap');
 const startBtn = $('start-btn');
 const loadError = $('load-error');
 const roundLabel = $('round-label');
@@ -20,6 +23,8 @@ const holdTimer = $('hold-timer');
 const recoveryRing = $('recovery-ring');
 const exitDialog = $('exit-dialog');
 const pauseDialog = $('pause-dialog');
+const deleteDialog = $('delete-dialog');
+let runCounted = false; // true once the current run was added to the practice count
 
 function showScreen(name) {
   for (const [key, el] of Object.entries(screens)) el.hidden = key !== name;
@@ -74,17 +79,49 @@ function createDoubleTap(el, onDouble) {
   return { reset: () => { last = null; } };
 }
 
+// ---------- Hold → recovery: keep the "tap received" look + ripple on screen briefly ----------
+// Visual only: the timer already stopped and the audio moves on at once.
+const RIPPLE_MS = 900;
+let tapAt = 0;          // performance.now() of the accepted double tap, 0 = none
+let revealTimer = null; // pending switch to the recovery screen
+
+function cancelReveal() {
+  clearTimeout(revealTimer);
+  revealTimer = null;
+  tapAt = 0;
+}
+
+// Pause / exit dialog during the ripple: drop the delay and show the real screen now.
+function flushReveal() {
+  if (revealTimer) {
+    cancelReveal();
+    showScreen('recovery');
+  }
+}
+
 // ---------- Engine wiring ----------
 const audio = new AudioPlayer($('player'));
 
 const practice = new Practice(audio, {
   phase(name) {
-    showScreen(name);
     if (name === 'hold') {
+      cancelReveal();
       holdTap.reset();
       holdTimer.textContent = '0:00';
+      screens.hold.classList.remove('is-tapped');
+      showScreen('hold');
     } else if (name === 'recovery') {
       recoveryRing.setAttribute('stroke-dashoffset', '1');
+      const wait = tapAt ? RIPPLE_MS - (performance.now() - tapAt) : 0;
+      cancelReveal();
+      if (wait > 0 && !practice.paused) {
+        revealTimer = setTimeout(() => { revealTimer = null; showScreen('recovery'); }, wait);
+      } else {
+        showScreen('recovery');
+      }
+    } else {
+      cancelReveal();
+      showScreen(name);
     }
   },
   round(n) {
@@ -100,11 +137,21 @@ const practice = new Practice(audio, {
     pauseWithDialog();
   },
   finished(times) {
+    cancelReveal();
     closeDialogs();
+    // The one moment a practice counts: summary reached after round 3's 15 s hold.
+    // `runCounted` is reset only by a new "Start", so one run can never count twice.
+    if (!runCounted) {
+      runCounted = true;
+      store.incrementCount();
+      renderCount();
+    }
     times.forEach((ms, i) => {
       $('summary-' + (i + 1)).querySelector('.summary-time').textContent = formatTime(ms);
     });
-    const longest = times.indexOf(Math.max(...times));
+    // Compare whole seconds, as displayed; on a tie the earliest round wins.
+    const secs = times.map((ms) => Math.floor(ms / 1000));
+    const longest = secs.indexOf(Math.max(...secs));
     [1, 2, 3].forEach((n) => $('summary-' + n).classList.toggle('is-longest', n === longest + 1));
     showScreen('summary');
   },
@@ -113,34 +160,44 @@ const practice = new Practice(audio, {
   },
 });
 
-const holdTap = createDoubleTap($('hold-area'), () => practice.doubleTap());
+const holdTap = createDoubleTap($('hold-area'), () => {
+  if (!practice.doubleTap()) return;
+  tapAt = performance.now();
+  screens.hold.classList.add('is-tapped');
+});
 
 // ---------- Home / loading ----------
+function setLoadState(state, label) {
+  startWrap.dataset.state = state;   // drives the rings / spinner in CSS
+  startBtn.dataset.state = state;
+  startBtn.textContent = label;
+  const loading = state === 'loading';
+  startBtn.disabled = loading;
+  startBtn.setAttribute('aria-busy', String(loading));
+  loadError.hidden = state !== 'error';
+}
+
 async function loadAudio() {
-  startBtn.disabled = true;
-  startBtn.textContent = 'טוען...';
-  loadError.hidden = true;
+  setLoadState('loading', 'טוען...');
   try {
     await audio.preload();
-    startBtn.dataset.state = 'ready';
-    startBtn.textContent = 'התחל';
+    setLoadState('ready', 'התחל');
   } catch (e) {
-    startBtn.dataset.state = 'error';
-    startBtn.textContent = 'נסה שוב';
-    loadError.hidden = false;
+    setLoadState('error', 'נסה שוב');
   }
-  startBtn.disabled = false;
 }
 
 startBtn.addEventListener('click', () => {
   if (startBtn.dataset.state !== 'ready') { loadAudio(); return; }
   // Everything below runs synchronously inside the tap (iOS audio rule).
   audio.unlock();
+  runCounted = false;
   practice.start();
   keepAwake();
 });
 
 $('home-btn').addEventListener('click', () => {
+  cancelReveal();
   practice.abort();
   allowSleep();
   showScreen('home');
@@ -155,6 +212,7 @@ function closeDialogs() {
 function pauseWithDialog() {
   if (!practice.active) return;
   practice.pause();
+  flushReveal();
   if (!exitDialog.open && !pauseDialog.open) pauseDialog.showModal();
 }
 
@@ -165,6 +223,7 @@ function continuePractice() {
 }
 
 function exitPractice() {
+  cancelReveal();
   closeDialogs();
   practice.abort();
   allowSleep();
@@ -174,6 +233,7 @@ function exitPractice() {
 $('exit-btn').addEventListener('click', () => {
   if (!practice.active) return;
   practice.pause();
+  flushReveal();
   exitDialog.showModal();
 });
 $('exit-continue').addEventListener('click', continuePractice);
@@ -192,5 +252,33 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-showScreen('home');
-loadAudio();
+// ---------- Safety screen, practice count, delete data ----------
+
+function renderCount() {
+  const n = store.getCount();
+  $('practice-count').hidden = n === 0;
+  $('practice-count-num').hidden = n === 1;
+  $('practice-count-num').textContent = String(n);
+  $('practice-count-text').textContent = n === 1 ? 'תרגול אחד הושלם' : ' תרגולים הושלמו';
+}
+
+$('safety-ok').addEventListener('click', () => {
+  store.markSafetySeen();
+  showScreen('home');
+});
+
+$('delete-btn').addEventListener('click', () => {
+  if (!deleteDialog.open) deleteDialog.showModal();
+});
+$('delete-cancel').addEventListener('click', () => deleteDialog.close());
+$('delete-confirm').addEventListener('click', () => {
+  deleteDialog.close();
+  store.clearAll();
+  renderCount();
+  showScreen('safety');
+});
+// Esc on the delete dialog = cancel (the browser's default close, no change).
+
+renderCount();
+showScreen(store.isSafetySeen() ? 'home' : 'safety');
+loadAudio(); // preloads in the background, also while the safety screen is shown
