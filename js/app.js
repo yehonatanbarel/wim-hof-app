@@ -279,6 +279,35 @@ $('delete-confirm').addEventListener('click', () => {
 });
 // Esc on the delete dialog = cancel (the browser's default close, no change).
 
+// ---------- Service worker (offline + updates) ----------
+// A new version (see VERSION in sw.js) downloads in the background and waits.
+// It is switched on only here, right after the app opens, and only while the home or
+// safety screen is showing: then the page reloads once. Never during a practice.
+// (A practice does not need the cache anyway: all audio is already in memory as blobs.)
+let updating = false;
+
+function canUpdateNow() {
+  return !practice.active && (!screens.home.hidden || !screens.safety.hidden);
+}
+
+async function setUpServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  try {
+    const reg = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (updating && canUpdateNow()) location.reload();
+    });
+    // Only a version that was already waiting when the app opened is switched on now.
+    if (reg.waiting && navigator.serviceWorker.controller && canUpdateNow()) {
+      updating = true;
+      reg.waiting.postMessage('skip-waiting');
+    }
+  } catch (e) {
+    // No service worker (e.g. plain http on a phone): the app works online as before.
+  }
+}
+
 renderCount();
 showScreen(store.isSafetySeen() ? 'home' : 'safety');
 loadAudio(); // preloads in the background, also while the safety screen is shown
+setUpServiceWorker();
