@@ -1,4 +1,5 @@
 /* נשימה – app styles. Builds on design/tokens.css. No inline styles anywhere (CSP). */
+html, body { background: #010204; } /* first rule: dark from the very first frame (= launch screen) */
 
 /* ---------- Overrides of design tokens ---------- */
 :root {
@@ -567,3 +568,120 @@ button:disabled { cursor: default; }
 
 .dialog__actions--row { flex-direction: row; }
 .dialog__actions--row .btn { flex: 1 1 0; }
+
+/* ---------- Splash "ice ring" (every launch, before the safety screen) ----------
+   From docs/splash/SPLASH_SPEC.md + splash.html. Animated with transform / opacity only:
+   - the ring is drawn by rotating masks (transform), not stroke-dashoffset;
+   - the inhale glow is a separate, pre-blurred layer (.splash__halo) whose opacity animates,
+     instead of an animated drop-shadow filter (heavy in Safari); the initial blur(4px) was dropped.
+   Timeline (2.4 s): 0–0.8 sky rises, ring drawn clockwise from the top · 0.8–1.6 inhale (112%)
+   · 1.6–2.4 exhale, the word rises. Then js/app.js waits 200 ms and fades it out (--sp-leave). */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: var(--sp-black);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: opacity var(--sp-leave) ease;
+}
+.splash.is-leaving { opacity: 0; pointer-events: none; }
+/* An update reload is coming (js/app.js): plain dark background until then, so the animation plays once */
+.splash.is-updating > * { visibility: hidden; }
+
+.splash__sky {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--sp-sky-top) 0%, var(--sp-sky-mid) 60%, var(--sp-sky-bottom) 100%);
+  opacity: 0;
+  animation: sp-sky var(--sp-dur) ease-in-out both;
+}
+
+.splash__stack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 40px;              /* optical center, a little above the middle */
+}
+
+.splash__mark {
+  position: relative;
+  width: var(--sp-mark);
+  aspect-ratio: 1;
+  animation: sp-ring var(--sp-dur) ease-in-out both;
+}
+.splash__mark svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+.splash__halo {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  will-change: opacity;             /* own layer: the blur is painted once, only opacity changes */
+  animation: sp-halo var(--sp-dur) ease-in-out both;
+}
+
+.splash__word {
+  margin-top: calc(var(--sp-mark) * -0.08);
+  font-family: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  font-size: 40px;
+  font-weight: 200;
+  line-height: 1.2;
+  letter-spacing: .06em;
+  color: var(--sp-ice-bright);
+  animation: sp-word var(--sp-dur) ease-out both;
+}
+
+/* SVG parts rotate / scale around the viewBox center (50,50) */
+.sp-core, .sp-outer, .sp-dot, .sp-sw1, .sp-sw2 { transform-box: view-box; transform-origin: 50px 50px; }
+.sp-core  { animation: sp-core  var(--sp-dur) ease-in-out both; }
+.sp-outer { animation: sp-outer var(--sp-dur) ease-out both; }
+.sp-dot   { animation: sp-dot   var(--sp-dur) ease-out both; }
+.sp-half  { animation: sp-half  var(--sp-dur) linear both; }
+.sp-full  { animation: sp-full  var(--sp-dur) linear both; }
+.sp-sw1   { animation: sp-sw1   var(--sp-dur) both; }
+.sp-sw2   { animation: sp-sw2   var(--sp-dur) both; }
+
+@keyframes sp-sky { 0% { opacity: 0; } 33%, 100% { opacity: 1; } }
+
+/* Drawing the ring: two halves, each revealed by a rotating mask (transform only) */
+@keyframes sp-sw1  { 0% { transform: rotate(0deg); animation-timing-function: ease-in; } 16.7%, 100% { transform: rotate(180deg); } }
+@keyframes sp-sw2  { 0%, 16.7% { transform: rotate(0deg); animation-timing-function: ease-out; } 33.3%, 100% { transform: rotate(180deg); } }
+@keyframes sp-half { 0% { opacity: 0; } 3%, 33.8% { opacity: 1; } 34.5%, 100% { opacity: 0; } }
+@keyframes sp-full { 0%, 32.6% { opacity: 0; } 33.6%, 100% { opacity: 1; } }
+
+@keyframes sp-ring {
+  0%, 33%   { transform: scale(1); }
+  67.5%     { transform: scale(1.12); }
+  99%, 100% { transform: scale(1); }
+}
+/* Same timing as the reference's drop-shadow (0 → .45 at the top of the inhale → 0) */
+@keyframes sp-halo {
+  0%, 33%   { opacity: 0; }
+  67.5%     { opacity: .45; }
+  99%, 100% { opacity: 0; }
+}
+@keyframes sp-core  { 0%, 22.5% { opacity: 0; } 45% { opacity: .8; } 67.5% { opacity: 1; } 100% { opacity: .8; } }
+@keyframes sp-outer { 0%, 33% { opacity: 0; transform: scale(.85); } 60%, 100% { opacity: 1; transform: scale(1); } }
+@keyframes sp-dot   { 0%, 30% { opacity: 0; transform: scale(.3); } 45%, 100% { opacity: 1; transform: scale(1); } }
+@keyframes sp-word  { 0%, 72% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: translateY(0); } }
+@keyframes sp-fade  { from { opacity: 0; } to { opacity: 1; } }
+
+/* Reduced motion: no drawing, no inhale. The final frame (= the icon) fades in once (600 ms);
+   js/app.js moves on after 1.2 s in total. The !important beats the global 0.01ms rule in tokens.css. */
+@media (prefers-reduced-motion: reduce) {
+  .splash__sky, .splash__mark, .splash__halo, .splash__word,
+  .sp-core, .sp-outer, .sp-dot, .sp-half, .sp-full, .sp-sw1, .sp-sw2 { animation: none; }
+  .splash__sky { opacity: 1; }
+  .splash__halo { opacity: 0; }
+  .sp-half { opacity: 0; }
+  .sp-full { opacity: 1; }
+  .sp-core { opacity: .8; }
+  .splash__stack { animation: sp-fade var(--sp-reduced-fade) ease-out both; animation-duration: var(--sp-reduced-fade) !important; }
+}
+
+/* The safety heading gets focus after the splash (screen readers start there); no ring for that */
+.safety-title:focus { outline: none; }

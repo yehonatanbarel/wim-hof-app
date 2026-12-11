@@ -1,11 +1,12 @@
-// Local data: exactly two values, under fixed keys. Nothing else is ever stored.
+// Local data: exactly one value (the practice count), under a fixed key. Nothing else is ever stored.
 // Every localStorage access is wrapped: if storage is unavailable (private mode,
 // blocked, quota), the app keeps working with in-memory values for this session.
 
 const KEY_COUNT = 'neshima.completedCount';
-const KEY_SAFETY = 'neshima.safetySeen';
+// No longer used: the safety screen now shows on every launch. Removed from older installs below.
+const OLD_KEY_SAFETY = 'neshima.safetySeen';
 
-const memory = { count: 0, safetySeen: false };
+const memory = { count: 0 };
 
 function read(key) {
   try {
@@ -49,18 +50,13 @@ export function incrementCount() {
   return next;
 }
 
-export function isSafetySeen() {
-  return memory.safetySeen || read(KEY_SAFETY) === '1';
-}
-
-export function markSafetySeen() {
-  memory.safetySeen = true;
-  write(KEY_SAFETY, '1');
-}
-
+// "Delete data": the practice count is the only stored value.
 export function clearAll() {
   memory.count = 0;
-  memory.safetySeen = false;
   remove(KEY_COUNT);
-  remove(KEY_SAFETY);
+}
+
+// Clean-up of the old "safety screen seen" flag, once per app start (harmless if absent).
+export function removeOldKeys() {
+  remove(OLD_KEY_SAFETY);
 }

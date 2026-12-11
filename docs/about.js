@@ -156,7 +156,7 @@
   var SIM_STEPS = [
     {
       title: 'מצב רגיל',
-      text: 'גרסה v1 מותקנת. כל 19 הקבצים במטמון neshima-v1, והאפליקציה עובדת גם בלי אינטרנט.',
+      text: 'גרסה v1 מותקנת. כל 18 הקבצים במטמון neshima-v1, והאפליקציה עובדת גם בלי אינטרנט.',
       server: 'v1', active: 'v1', waiting: '–', caches: 'neshima-v1', screen: 'בית',
     },
     {
@@ -176,18 +176,18 @@
     },
     {
       title: 'הפתיחה הבאה',
-      text: "בטעינת הדף app.js רואה שיש גרסה ממתינה, ושמוצג הבית או מסך הבטיחות (לא תרגול). רק אז הוא שולח לה 'skip-waiting'.",
-      server: 'v2', active: 'v1', waiting: 'v2', caches: 'neshima-v1\nneshima-v2', screen: 'בית',
+      text: "בתחילת הפתיחה, בזמן מסך הפתיחה (לפני מסך הבטיחות, ואף פעם לא בתרגול), app.js רואה שיש גרסה ממתינה ושולח לה 'skip-waiting'. מסך הפתיחה מתחלף ברקע כהה עד הרענון.",
+      server: 'v2', active: 'v1', waiting: 'v2', caches: 'neshima-v1\nneshima-v2', screen: 'מסך פתיחה',
     },
     {
       title: 'החלפה',
-      text: 'v2 נכנסת לתוקף ומוחקת את המטמון של v1. הדף מקבל הודעה שהגרסה התחלפה ומתרענן פעם אחת.',
+      text: 'v2 נכנסת לתוקף ומוחקת את המטמון של v1. הדף מקבל הודעה שהגרסה התחלפה ומתרענן פעם אחת. מסך הפתיחה מתחיל מההתחלה, ומסך הבטיחות מוצג פעם אחת בלבד.',
       server: 'v2', active: 'v2', waiting: '–', caches: 'neshima-v2', screen: 'רענון אחד',
     },
     {
       title: 'מעודכן',
       text: 'v2 פעילה ונשאר מטמון אחד. ואם שוכחים לשנות VERSION? sw.js נשאר זהה, אין התקנה, והטלפון ממשיך להגיש את הקבצים הישנים מהמטמון.',
-      server: 'v2', active: 'v2', waiting: '–', caches: 'neshima-v2', screen: 'בית',
+      server: 'v2', active: 'v2', waiting: '–', caches: 'neshima-v2', screen: 'בטיחות ← בית',
     },
   ];
   var SIM_FIELDS = ['server', 'active', 'waiting', 'caches', 'screen'];

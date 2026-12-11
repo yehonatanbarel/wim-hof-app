@@ -104,7 +104,8 @@
       <div class="detail" data-panel="start" hidden>
         <h3 class="detail__title">התחל</h3>
         <dl class="facts">
-          <div><dt>לפני הלחיצה</dt><dd>כל 6 קבצי השמע נטענים מראש ל-Blob בזיכרון. עד שהם נטענים הכפתור לא פעיל ומציג "טוען...". אם הטעינה נכשלת: הודעה וכפתור "נסה שוב". הטעינה מתחילה כבר בזמן מסך הבטיחות.</dd></div>
+          <div><dt>לפני הלחיצה</dt><dd>כל 6 קבצי השמע נטענים מראש ל-Blob בזיכרון. עד שהם נטענים הכפתור לא פעיל ומציג "טוען...". אם הטעינה נכשלת: הודעה וכפתור "נסה שוב". הטעינה מתחילה כבר עם מסך הפתיחה, במקביל, ולא מעכבת אותו.</dd></div>
+          <div><dt>לפני הבית</dt><dd>בכל פתיחה: מסך פתיחה ("טבעת הקרח", כ-2.9 שנ', אורך קבוע; עם "הפחתת תנועה" כ-1.2 שנ') ← מסך בטיחות ← "הבנתי" ← הבית.</dd></div>
           <div><dt>בתוך הלחיצה</dt><dd>הכל רץ סינכרונית בתוך ה-handler, כי iOS מתיר להתחיל שמע רק בתוך לחיצה: הגדרת מצב שמע של "נגינה" (כדי לעקוף את מתג השקט), הכנת הדעיכה, ה-<code>play()</code> הראשון, ובקשת Wake Lock כדי שהמסך לא ייכבה.</dd></div>
           <div><dt>מעבר הלאה</dt><dd>מיד: סבב 1, שלב הנשימות.</dd></div>
         </dl>
@@ -230,7 +231,7 @@
       <div class="panel" data-panels="files" aria-live="polite">
         <div class="detail" data-panel="index">
           <h3 class="detail__title" dir="ltr">index.html</h3>
-          <p>הדף היחיד של האפליקציה. כל המסכים נמצאים בו כ-<code>&lt;section hidden&gt;</code>, ו-JS רק מחליף איזה מהם גלוי. בו גם הפס העליון המשותף לתרגול, שלושת הדיאלוגים, ואלמנט ה-<code>&lt;audio id="player"&gt;</code> היחיד. בראשו ה-CSP כ-meta.</p>
+          <p>הדף היחיד של האפליקציה. האלמנט הראשון ב-<code>body</code> הוא מסך הפתיחה (SVG בלי סגנון ובלי סקריפט inline), כדי שיוצג לפני כל דבר אחר. כל המסכים נמצאים בו כ-<code>&lt;section hidden&gt;</code>, ו-JS רק מחליף איזה מהם גלוי. האייקון של האייפון מוטמע בו כ-<code>data:</code>. בו גם הפס העליון המשותף לתרגול, שלושת הדיאלוגים, ואלמנט ה-<code>&lt;audio id="player"&gt;</code> היחיד. בראשו ה-CSP כ-meta.</p>
         </div>
         <div class="detail" data-panel="manifest" hidden>
           <h3 class="detail__title" dir="ltr">manifest.webmanifest</h3>
@@ -238,7 +239,7 @@
         </div>
         <div class="detail" data-panel="sw" hidden>
           <h3 class="detail__title" dir="ltr">sw.js</h3>
-          <p>ה-service worker. מחזיק את <code>VERSION</code> ואת רשימת <code>FILES</code> (19 קבצים, כולל השמע), שומר אותם במטמון בהתקנה, מגיש מהמטמון קודם (cache-first), ומוחק מטמונים של גרסאות ישנות. נמצא בשורש כדי לשלוט בכל האתר. ראו <a href="#offline">אופליין ועדכונים</a>.</p>
+          <p>ה-service worker. מחזיק את <code>VERSION</code> ואת רשימת <code>FILES</code> (18 קבצים, כולל השמע), שומר אותם במטמון בהתקנה, מגיש מהמטמון קודם (cache-first), ומוחק מטמונים של גרסאות ישנות. נמצא בשורש כדי לשלוט בכל האתר. ראו <a href="#offline">אופליין ועדכונים</a>.</p>
         </div>
         <div class="detail" data-panel="vercel" hidden>
           <h3 class="detail__title" dir="ltr">vercel.json</h3>
@@ -254,15 +255,15 @@
         </div>
         <div class="detail" data-panel="appcss" hidden>
           <h3 class="detail__title" dir="ltr">css/app.css</h3>
-          <p>כל העיצוב של האפליקציה, מעל הטוקנים. דורס שלושה ערכים: גופן המערכת במקום גופן חיצוני, ואזורי הבטיחות האמיתיים של המסך (<code>env(safe-area-inset-*)</code>). מבטל זום בהקשה כפולה (<code>touch-action</code>).</p>
+          <p>כל העיצוב של האפליקציה, מעל הטוקנים. דורס שלושה ערכים: גופן המערכת במקום גופן חיצוני, ואזורי הבטיחות האמיתיים של המסך (<code>env(safe-area-inset-*)</code>). מבטל זום בהקשה כפולה (<code>touch-action</code>). בסופו האנימציה של מסך הפתיחה: רק <code>transform</code> ו-<code>opacity</code>, והזוהר הוא שכבה מטושטשת מראש שרק השקיפות שלה משתנה.</p>
         </div>
         <div class="detail" data-panel="tokens" hidden>
           <h3 class="detail__title" dir="ltr">design/tokens.css</h3>
-          <p>שפת העיצוב "לילה וקרח": צבעים, גדלי טקסט, מרווחים, רדיוסים, זוהר ואנימציות, כולל כיבוד <code>prefers-reduced-motion</code>. גם הדף הזה בנוי עליו.</p>
+          <p>שפת העיצוב "לילה וקרח": צבעים, גדלי טקסט, מרווחים, רדיוסים, זוהר ואנימציות, כולל כיבוד <code>prefers-reduced-motion</code>. הטוקנים <code>--sp-*</code> שייכים למסך הפתיחה. גם הדף הזה בנוי עליו.</p>
         </div>
         <div class="detail" data-panel="appjs" hidden>
           <h3 class="detail__title" dir="ltr">js/app.js</h3>
-          <p>המעטפת: מחליף מסכים, מנהל את הדיאלוגים, מזהה הקשה כפולה, מבקש ומשחרר Wake Lock, משהה במעבר לרקע, מנהל את הטעינה ואת "התחל", מסך הבטיחות, המונה ו"מחק נתונים", ורושם את ה-service worker.</p>
+          <p>המעטפת: מסך הפתיחה והמעבר ממנו למסך הבטיחות, מחליף מסכים, מנהל את הדיאלוגים, מזהה הקשה כפולה, מבקש ומשחרר Wake Lock, משהה במעבר לרקע, מנהל את הטעינה ואת "התחל", המונה ו"מחק נתונים", ורושם את ה-service worker.</p>
         </div>
         <div class="detail" data-panel="practice" hidden>
           <h3 class="detail__title" dir="ltr">js/practice.js</h3>
@@ -274,7 +275,7 @@
         </div>
         <div class="detail" data-panel="storage" hidden>
           <h3 class="detail__title" dir="ltr">js/storage.js</h3>
-          <p>הגישה היחידה ל-localStorage: שני מפתחות קבועים, כל גישה עטופה ב-try/catch, וגיבוי בזיכרון אם האחסון חסום. ראו <a href="#security">אבטחה</a>.</p>
+          <p>הגישה היחידה ל-localStorage: מפתח קבוע אחד (המונה), כל גישה עטופה ב-try/catch, וגיבוי בזיכרון אם האחסון חסום. ראו <a href="#security">אבטחה</a>.</p>
         </div>
         <div class="detail" data-panel="audiodir" hidden>
           <h3 class="detail__title" dir="ltr">audio/</h3>
@@ -282,11 +283,11 @@
         </div>
         <div class="detail" data-panel="icons" hidden>
           <h3 class="detail__title" dir="ltr">icons/</h3>
-          <p>אייקוני האפליקציה: 192 ו-512 פיקסלים, גרסת maskable (בלי הטבעת החיצונית, כדי שאנדרואיד יוכל לחתוך לצורה שלו), ו-apple-touch-icon לאייפון.</p>
+          <p>אייקוני האפליקציה: 192 ו-512 פיקסלים, גרסת maskable (בלי הטבעת החיצונית, כדי שאנדרואיד יוכל לחתוך לצורה שלו), ו-apple-touch-icon לאייפון. את זה של האייפון <code>index.html</code> מטמיע כ-<code>data:</code>, כי האייפון מוריד אותו בלי עוגיות ההתחברות של Vercel, וקובץ רגיל החזיר את מסך ההתחברות (והופיעה האות "נ").</p>
         </div>
         <div class="detail" data-panel="docs" hidden>
           <h3 class="detail__title" dir="ltr">docs/ · README.md · CLAUDE.md</h3>
-          <p>תיעוד בלבד, כולל הדף הזה. לא חלק מהאפליקציה: לא ברשימת <code>FILES</code> של ה-service worker, ולא עולים לאתר. שינוי בהם לא דורש שינוי <code>VERSION</code>.</p>
+          <p>תיעוד בלבד, כולל הדף הזה ורפרנס העיצוב של מסך הפתיחה (<code>docs/splash/</code>). לא חלק מהאפליקציה: לא ברשימת <code>FILES</code> של ה-service worker, ולא עולים לאתר. שינוי בהם לא דורש שינוי <code>VERSION</code>.</p>
         </div>
       </div>
     </div>
@@ -315,6 +316,7 @@
               <tr><th dir="ltr">default-src 'self'</th><td>ברירת מחדל: רק מהאתר עצמו.</td></tr>
               <tr><th dir="ltr">script-src 'self'</th><td>סקריפטים רק מקבצים באתר. בלי inline ובלי eval, כך שגם טקסט זדוני שהגיע לדף לא ירוץ.</td></tr>
               <tr><th dir="ltr">style-src 'self'</th><td>עיצוב רק מקבצי CSS. גם לא מאפיין <code>style</code> ב-HTML.</td></tr>
+              <tr><th dir="ltr">img-src 'self'</th><td>תמונות רק מהאתר. אם האייפון יחסום את האייקון המוטמע, יתווסף כאן <code>data:</code> (בכפוף לאישור).</td></tr>
               <tr><th dir="ltr">media-src 'self' blob:</th><td>שמע רק מהאתר, או מ-Blob שהאפליקציה עצמה יצרה מהקבצים שלה.</td></tr>
               <tr><th dir="ltr">connect-src 'self'</th><td>אין לאן לשלוח מידע מחוץ לאתר.</td></tr>
               <tr><th dir="ltr">object-src 'none'</th><td>בלי תוספים (plugins).</td></tr>
@@ -346,11 +348,11 @@
       <details class="layer">
         <summary class="layer__head"><span class="layer__name">מה נשמר במכשיר</span><span class="layer__tag">localStorage</span></summary>
         <div class="layer__body">
-          <p><strong>רק שני מפתחות:</strong></p>
+          <p><strong>רק מפתח אחד:</strong></p>
           <ul class="plain">
             <li><code dir="ltr">neshima.completedCount</code>: כמה תרגולים הושלמו עד הסוף.</li>
-            <li><code dir="ltr">neshima.safetySeen</code>: <code>'1'</code> אם מסך הבטיחות הוצג. כל ערך אחר נחשב "לא הוצג".</li>
           </ul>
+          <p>המפתח הישן <code dir="ltr">neshima.safetySeen</code> כבר לא בשימוש (מסך הבטיחות מוצג בכל פתיחה), ונמחק בפתיחה אם הוא קיים.</p>
           <p>זמני ההחזקה לא נשמרים, ואין היסטוריה. אם האחסון חסום, הערכים נשמרים בזיכרון לזמן הפתיחה, והאפליקציה עובדת רגיל.</p>
           <p><strong>הערך של המונה נבדק בכל קריאה:</strong> רק מספר שלם לא שלילי (1 עד 15 ספרות, ובטווח הבטוח של JS) מתקבל. כל דבר אחר נחשב 0. נסו:</p>
           <div class="validator">
@@ -376,7 +378,7 @@
   <section id="offline" class="section">
     <h2 class="section__title">אופליין ועדכונים</h2>
     <p class="section__lead">
-      ה-service worker שומר את כל 19 הקבצים (כולל השמע) במטמון בשם <code>neshima-VERSION</code>, ומגיש אותם משם גם בלי אינטרנט.
+      ה-service worker שומר את כל 18 הקבצים (כולל השמע) במטמון בשם <code>neshima-VERSION</code>, ומגיש אותם משם גם בלי אינטרנט.
       עברו צעד אחר צעד על מה שקורה כשמעלים גרסה חדשה.
     </p>
 
@@ -445,8 +447,12 @@
         <p>הקובץ אורך 19 שניות כולל ההנחיה. ספירה של 15 הייתה יוצאת מסנכרון עם הקול, ולכן הטבעת עוקבת אחרי הקובץ עצמו.</p></details>
       <details class="decision"><summary>כל הפרעה = השהיה מלאה ודיאלוג</summary>
         <p>שיחה, נעילה או מעבר אפליקציה משהים שמע וטיימר. "המשך" ממשיך מאותה נקודה, והלחיצה היא גם מה ש-iOS דורש כדי לנגן שוב. זמן ההשהיה לא נספר.</p></details>
-      <details class="decision"><summary>"מחק נתונים" מוחק גם את סימון מסך הבטיחות</summary>
-        <p>מחיקה מחזירה את האפליקציה למצב של פתיחה ראשונה, ולכן מיד אחריה מוצג שוב מסך הבטיחות.</p></details>
+      <details class="decision"><summary>מסך הבטיחות בכל פתיחה</summary>
+        <p>בכל פתיחה: מסך פתיחה ← מסך בטיחות ← הבית. לכן אין צורך לזכור שהוא הוצג, ו"מחק נתונים" מאפס רק את המונה ונשאר בבית.</p></details>
+      <details class="decision"><summary>מסך פתיחה באורך קבוע</summary>
+        <p>כ-2.9 שנ', לא תלוי בטעינת השמע (שנטענת במקביל) ואי אפשר לדלג עליו. אנימציה ב-<code>transform</code> ו-<code>opacity</code> בלבד, כדי שתהיה חלקה גם ב-Safari: הזוהר הוא שכבה מטושטשת מראש, ולא <code>filter</code> מונפש.</p></details>
+      <details class="decision"><summary>אייקון האייפון מוטמע ב-HTML</summary>
+        <p>האתר נעול ב-Vercel Authentication, והאייפון מוריד את האייקון בבקשה נפרדת בלי עוגיות ההתחברות. במקום תמונה הוא קיבל את מסך ההתחברות, והציג את האות "נ". האייקון המוטמע לא דורש בקשה.</p></details>
       <details class="decision"><summary>השמע נטען ל-Blob, ולכן <code>media-src blob:</code></summary>
         <p>כך יודעים בוודאות שכל הקבצים נטענו לפני ש"התחל" פעיל, ואין עצירות באמצע. זו ההחלשה היחידה של ה-CSP, והיא אושרה במפורש.</p></details>
       <details class="decision"><summary>חלון היציאה משהה את התרגול</summary>
@@ -461,8 +467,8 @@
         <p>אישור ברור שההקשה נקלטה. זו תצוגה בלבד: הטיימר נעצר בהקשה והשמע ממשיך מיד. יציאה או השהיה בזמן הזה מציגות מיד את המסך האמיתי.</p></details>
       <details class="decision"><summary>המונה בבית</summary>
         <p>ב-0 השורה מוסתרת, ב-1 "תרגול אחד הושלם", ומ-2 "X תרגולים הושלמו". תרגול שנעצר באמצע לא נספר.</p></details>
-      <details class="decision"><summary>עדכון גרסה רק בפתיחה, ורק בבית</summary>
-        <p>אף פעם לא באמצע תרגול. גרסה חדשה ממתינה, ונכנסת לתוקף בפתיחה הבאה עם רענון אחד. אין <code>clients.claim()</code>, כך שדף פתוח לא מוחלף באמצע.</p></details>
+      <details class="decision"><summary>עדכון גרסה רק בתחילת הפתיחה</summary>
+        <p>אף פעם לא באמצע תרגול. גרסה חדשה ממתינה, ונכנסת לתוקף בפתיחה הבאה, כבר בזמן מסך הפתיחה, עם רענון אחד (עד הרענון מוצג רק הרקע הכהה, כך שמסך הפתיחה ומסך הבטיחות לא מוצגים פעמיים). אין <code>clients.claim()</code>, כך שדף פתוח לא מוחלף באמצע.</p></details>
       <details class="decision"><summary>בלי persistent storage</summary>
         <p>ב-Firefox הבקשה הזו מקפיצה חלון הרשאה, והאפליקציה לא מבקשת הרשאות.</p></details>
       <details class="decision"><summary>הקשה כפולה עצמאית, לא <code>dblclick</code></summary>
