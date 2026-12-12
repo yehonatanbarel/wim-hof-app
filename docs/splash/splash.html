@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#010204">
+<title>נשימה</title>
+<!--
+  נשימה · מסך פתיחה "טבעת הקרח" (תואם אייקון) — מימוש ייחוס
+  HTML + CSS + JS נקיים. בלי ספריות, בלי גופנים או משאבים חיצוניים.
+  הזרימה, תמיד: מסך פתיחה → מסך בטיחות → מסך הבית.
+  המסכים "בטיחות" ו"בית" כאן הם placeholder להדגמה בלבד — בפרויקט משתמשים במסכים הקיימים.
+-->
+<style>
+  :root {
+    /* צבעי מסך הפתיחה — זהים לאייקון */
+    --sp-black: #010204;            /* זהה למסך ההשקה של המערכת: אין הבהוב */
+    --sp-sky-top: #10264A;
+    --sp-sky-mid: #060E1D;
+    --sp-sky-bottom: #02050B;
+    --sp-ice: #9EE8FF;
+    --sp-ice-bright: #D4F6FF;
+
+    /* תזמון */
+    --sp-dur: 2400ms;               /* אורך האנימציה — קבוע, לא תלוי בטעינה */
+    --sp-leave: 300ms;              /* מעבר רך למסך הבטיחות */
+
+    /* גודל הסימן: הטבעת (r=23 מתוך 100) יוצאת 160px בקוטר ב-348px */
+    --sp-mark: min(348px, 89vw);
+  }
+
+  html, body { margin: 0; height: 100%; background: #010204; }
+
+  /* ---------- מסך הפתיחה ---------- */
+  .splash {
+    position: fixed; inset: 0; z-index: 1000;
+    box-sizing: border-box;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background: var(--sp-black);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    transition: opacity var(--sp-leave) ease;
+  }
+  .splash.is-leaving { opacity: 0; pointer-events: none; }
+
+  .splash__sky {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, var(--sp-sky-top) 0%, var(--sp-sky-mid) 60%, var(--sp-sky-bottom) 100%);
+    opacity: 0;
+    animation: sp-sky var(--sp-dur) ease-in-out both;
+  }
+
+  .splash__stack {
+    position: relative;
+    display: flex; flex-direction: column; align-items: center;
+    margin-bottom: 40px;            /* מרכז אופטי, מעט מעל האמצע */
+  }
+
+  .splash__mark {
+    width: var(--sp-mark); aspect-ratio: 1;
+    animation: sp-ring var(--sp-dur) ease-in-out both;
+  }
+  .splash__mark svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+  .splash__word {
+    margin-top: calc(var(--sp-mark) * -0.08);
+    font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    font-size: 40px; font-weight: 200; line-height: 1.2;
+    letter-spacing: .06em;
+    color: var(--sp-ice-bright);
+    animation: sp-word var(--sp-dur) ease-out both;
+  }
+
+  /* חלקי ה-SVG מסתובבים/גדלים סביב מרכז ה-viewBox (50,50) */
+  .sp-core, .sp-outer, .sp-dot, .sp-sw1, .sp-sw2 { transform-box: view-box; transform-origin: 50px 50px; }
+  .sp-core  { animation: sp-core  var(--sp-dur) ease-in-out both; }
+  .sp-outer { animation: sp-outer var(--sp-dur) ease-out both; }
+  .sp-dot   { animation: sp-dot   var(--sp-dur) ease-out both; }
+  .sp-half  { animation: sp-half  var(--sp-dur) linear both; }
+  .sp-full  { animation: sp-full  var(--sp-dur) linear both; }
+  .sp-sw1   { animation: sp-sw1   var(--sp-dur) both; }
+  .sp-sw2   { animation: sp-sw2   var(--sp-dur) both; }
+
+  /* ---------- ציר הזמן (2.4 שנ׳) ----------
+     0.0–0.8  שמי הלילה עולים; קו אור נמשך סביב מלמעלה עם כיוון השעון ונסגר לטבעת
+     0.8–1.6  שאיפה: הטבעת גדלה ב-12%, הזוהר מתעצם
+     1.6–2.4  נשיפה: הטבעת חוזרת לגודלה, המילה "נשימה" עולה
+  */
+  @keyframes sp-sky   { 0% { opacity: 0; } 33%, 100% { opacity: 1; } }
+
+  /* ציור הטבעת: שני חצאים, כל אחד נחשף ע"י מסכה מסתובבת (transform בלבד) */
+  @keyframes sp-sw1   { 0% { transform: rotate(0deg); animation-timing-function: ease-in; } 16.7%, 100% { transform: rotate(180deg); } }
+  @keyframes sp-sw2   { 0%, 16.7% { transform: rotate(0deg); animation-timing-function: ease-out; } 33.3%, 100% { transform: rotate(180deg); } }
+  @keyframes sp-half  { 0% { opacity: 0; } 3%, 33.8% { opacity: 1; } 34.5%, 100% { opacity: 0; } }
+  @keyframes sp-full  { 0%, 32.6% { opacity: 0; } 33.6%, 100% { opacity: 1; } }
+
+  @keyframes sp-ring {
+    0%       { transform: scale(1);    filter: blur(4px) drop-shadow(0 0 0 rgba(158,232,255,0)); }
+    33%      { transform: scale(1);    filter: blur(0px) drop-shadow(0 0 0 rgba(158,232,255,0)); }
+    67.5%    { transform: scale(1.12); filter: blur(0px) drop-shadow(0 0 18px rgba(158,232,255,.45)); }
+    99%, 100%{ transform: scale(1);    filter: blur(0px) drop-shadow(0 0 0 rgba(158,232,255,0)); }
+  }
+  @keyframes sp-core  { 0%, 22.5% { opacity: 0; } 45% { opacity: .8; } 67.5% { opacity: 1; } 100% { opacity: .8; } }
+  @keyframes sp-outer { 0%, 33% { opacity: 0; transform: scale(.85); } 60%, 100% { opacity: 1; transform: scale(1); } }
+  @keyframes sp-dot   { 0%, 30% { opacity: 0; transform: scale(.3); } 45%, 100% { opacity: 1; transform: scale(1); } }
+  @keyframes sp-word  { 0%, 72% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: translateY(0); } }
+
+  /* ---------- הפחתת תנועה ----------
+     בלי ציור, בלי התרחבות: הפריים הסופי (= האייקון) מופיע ב-fade אחד. */
+  @media (prefers-reduced-motion: reduce) {
+    .splash__sky, .splash__mark, .splash__word,
+    .sp-core, .sp-outer, .sp-dot, .sp-half, .sp-full, .sp-sw1, .sp-sw2 { animation: none; }
+    .splash__sky { opacity: 1; }
+    .sp-half { opacity: 0; }
+    .sp-full { opacity: 1; }
+    .sp-core { opacity: .8; }
+    .splash__stack { animation: sp-fade 600ms ease-out both; }
+  }
+  @keyframes sp-fade { from { opacity: 0; } to { opacity: 1; } }
+
+  /* ---------- placeholder להדגמה בלבד ---------- */
+  .demo-screen {
+    position: fixed; inset: 0; box-sizing: border-box;
+    padding: calc(env(safe-area-inset-top) + 64px) 24px calc(env(safe-area-inset-bottom) + 24px);
+    background: linear-gradient(180deg, #0A1830 0%, #050B17 55%, #010204 100%);
+    color: #E8EEF6; font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .demo-screen[hidden] { display: none; }
+  .demo-screen h1 { margin: 0; font-weight: 300; color: #D4F6FF; }
+  .demo-screen h1:focus { outline: none; }
+  .demo-screen button {
+    margin-top: auto; height: 56px; border: 0; border-radius: 999px;
+    background: #9EE8FF; color: #03121E; font: inherit; font-weight: 500; font-size: 17px;
+  }
+</style>
+</head>
+<body>
+
+<!-- מסך הפתיחה: האלמנט הראשון ב-body, כדי שיוצג לפני כל דבר אחר -->
+<div class="splash" id="splash" role="img" aria-label="נשימה">
+  <div class="splash__sky" aria-hidden="true"></div>
+  <div class="splash__stack" aria-hidden="true">
+    <div class="splash__mark">
+      <svg viewBox="0 0 100 100" focusable="false">
+        <defs>
+          <radialGradient id="sp-core-g" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#9EE8FF" stop-opacity=".22"/>
+            <stop offset="1" stop-color="#9EE8FF" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="sp-glow" filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+            <feGaussianBlur stdDeviation="2.6"/>
+          </filter>
+          <clipPath id="sp-clip-r"><rect x="50" y="0" width="50" height="100"/></clipPath>
+          <clipPath id="sp-clip-l"><rect x="0" y="0" width="50" height="100"/></clipPath>
+          <mask id="sp-mask-r" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+            <rect class="sp-sw1" x="0" y="0" width="50" height="100" fill="#fff"/>
+          </mask>
+          <mask id="sp-mask-l" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+            <rect class="sp-sw2" x="50" y="0" width="50" height="100" fill="#fff"/>
+          </mask>
+        </defs>
+
+        <!-- זוהר פנימי -->
+        <circle class="sp-core" cx="50" cy="50" r="30" fill="url(#sp-core-g)"/>
+        <!-- טבעת חיצונית עמומה -->
+        <circle class="sp-outer" cx="50" cy="50" r="34" fill="none" stroke="#9EE8FF" stroke-opacity=".2" stroke-width=".8"/>
+
+        <!-- הטבעת בזמן הציור (שני חצאים) -->
+        <g class="sp-half">
+          <g filter="url(#sp-glow)">
+            <g clip-path="url(#sp-clip-r)" mask="url(#sp-mask-r)"><circle cx="50" cy="50" r="23" fill="none" stroke="#9EE8FF" stroke-width="3"/></g>
+            <g clip-path="url(#sp-clip-l)" mask="url(#sp-mask-l)"><circle cx="50" cy="50" r="23" fill="none" stroke="#9EE8FF" stroke-width="3"/></g>
+          </g>
+          <g clip-path="url(#sp-clip-r)" mask="url(#sp-mask-r)"><circle cx="50" cy="50" r="23" fill="none" stroke="#D4F6FF" stroke-width="1.8"/></g>
+          <g clip-path="url(#sp-clip-l)" mask="url(#sp-mask-l)"><circle cx="50" cy="50" r="23" fill="none" stroke="#D4F6FF" stroke-width="1.8"/></g>
+        </g>
+
+        <!-- הטבעת השלמה (זהה לאייקון): זוהר 3 + קו חד 1.8 -->
+        <g class="sp-full">
+          <circle cx="50" cy="50" r="23" fill="none" stroke="#9EE8FF" stroke-width="3" filter="url(#sp-glow)"/>
+          <circle cx="50" cy="50" r="23" fill="none" stroke="#D4F6FF" stroke-width="1.8"/>
+        </g>
+
+        <!-- נקודה במרכז -->
+        <circle class="sp-dot" cx="50" cy="50" r="2.6" fill="#D4F6FF"/>
+      </svg>
+    </div>
+    <div class="splash__word">נשימה</div>
+  </div>
+</div>
+
+<!-- placeholder להדגמה בלבד. בפרויקט: המסכים הקיימים. -->
+<section class="demo-screen" id="screen-safety" hidden>
+  <h1 tabindex="-1">לפני שמתחילים</h1>
+  <p>(מסך הבטיחות הקיים)</p>
+  <button type="button" id="safety-ok">הבנתי</button>
+</section>
+<section class="demo-screen" id="screen-home" hidden>
+  <h1 tabindex="-1">נשימה</h1>
+  <p>(מסך הבית הקיים)</p>
+</section>
+
+<script>
+(function () {
+  'use strict';
+
+  var ANIMATION_MS = 2400;   // אורך האנימציה
+  var REST_MS = 200;         // רגע של שקט על הפריים הסופי
+  var REDUCED_MS = 1200;     // אורך כולל במצב "הפחתת תנועה"
+  var LEAVE_MS = 300;        // חייב להתאים ל- --sp-leave
+
+  var splash = document.getElementById('splash');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // 1) טעינת השמע מתחילה מיד, במקביל — אבל לא מעכבת את המסך.
+  //    בפרויקט: לקרוא כאן לפונקציית הטעינה הקיימת (זו שמפעילה את מצב "טוען..." בכפתור "התחל").
+  // startAudioPreload();
+
+  // 2) אחרי זמן קבוע: מעבר למסך הבטיחות. תמיד. גם בפתיחה החוזרת.
+  window.setTimeout(leaveSplash, reduce ? REDUCED_MS : ANIMATION_MS + REST_MS);
+
+  function leaveSplash() {
+    showScreen('screen-safety');          // המסך הבא מוצג מתחת למסך הפתיחה
+    splash.classList.add('is-leaving');   // ומסך הפתיחה דוהה מעליו
+    window.setTimeout(function () {
+      if (splash.parentNode) splash.parentNode.removeChild(splash);
+    }, LEAVE_MS + 50);
+  }
+
+  // --- הדגמה בלבד: ניווט בין המסכים. בפרויקט משתמשים בניווט הקיים. ---
+  function showScreen(id) {
+    var screens = document.querySelectorAll('.demo-screen');
+    for (var i = 0; i < screens.length; i++) screens[i].hidden = screens[i].id !== id;
+    var heading = document.querySelector('#' + id + ' h1');
+    if (heading) heading.focus({ preventScroll: true }); // קורא מסך מתחיל מכותרת המסך החדש
+  }
+  document.getElementById('safety-ok').addEventListener('click', function () {
+    showScreen('screen-home');
+  });
+})();
+</script>
+</body>
+</html>

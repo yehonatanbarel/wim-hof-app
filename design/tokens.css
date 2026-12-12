@@ -94,6 +94,23 @@
   --dur-breath: 8s;
 }
 
+/* ---------- Splash "ice ring" (added with the splash screen; same colors as the app icon) ---------- */
+:root {
+  --sp-black: #010204;            /* same as the system launch screen: no flash */
+  --sp-sky-top: #10264A;
+  --sp-sky-mid: #060E1D;
+  --sp-sky-bottom: #02050B;
+  --sp-ice: #9EE8FF;
+  --sp-ice-bright: #D4F6FF;
+
+  --sp-dur: 2400ms;               /* animation length: fixed, never waits for loading */
+  --sp-leave: 300ms;              /* fade to the safety screen (js/app.js: SPLASH_LEAVE_MS) */
+  --sp-reduced-fade: 600ms;       /* reduced motion: single fade-in of the final frame */
+
+  /* Mark size: the ring (r=23 of 100) is 160px across at 348px */
+  --sp-mark: min(348px, 89vw);
+}
+
 @keyframes n-breath {
   0%, 100% { transform: scale(0.86); opacity: 0.55; }
   50% { transform: scale(1.04); opacity: 1; }

@@ -252,7 +252,47 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-// ---------- Safety screen, practice count, delete data ----------
+// ---------- Splash (every launch) → safety screen → home ----------
+// The splash length is fixed and never waits for the audio (that loads in parallel; "Start" shows
+// "טוען..." until it is ready). Timed from the CSS animation itself (animationend), so a late
+// script does not stretch it: 2.4 s animation + 200 ms rest, then a 300 ms fade = ~2.9 s.
+// Reduced motion: 600 ms fade-in + 600 ms rest = 1.2 s, then the same fade.
+const SPLASH_REST_MS = 200;          // final frame (= the app icon) holds a moment
+const SPLASH_REDUCED_REST_MS = 600;  // reduced motion: 600 ms fade + 600 ms = 1.2 s
+const SPLASH_LEAVE_MS = 300;         // must match --sp-leave in design/tokens.css
+const SPLASH_FALLBACK_MS = 4000;     // if animationend never arrives (e.g. opened in the background)
+const UPDATE_WAIT_MS = 3000;         // an update reload is under way: wait this long at most (dark background only)
+const splash = $('splash');
+let splashShowing = true;
+
+function runSplash() {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // The element that carries the main animation: the ring (sp-ring) or, reduced, the fade (sp-fade).
+  const el = splash.querySelector(reduce ? '.splash__stack' : '.splash__mark');
+  el.addEventListener('animationend', (e) => {
+    if (e.target === el) setTimeout(leaveSplash, reduce ? SPLASH_REDUCED_REST_MS : SPLASH_REST_MS);
+  });
+  setTimeout(leaveSplash, SPLASH_FALLBACK_MS);
+}
+
+function leaveSplash(force) {
+  if (!splashShowing) return;
+  // A waiting version is being switched on and the page is about to reload: the splash content is
+  // hidden (is-updating, dark background only); wait for the reload, so the splash and the safety
+  // screen do not show twice in a row.
+  if (updating && force !== true) {
+    setTimeout(() => leaveSplash(true), UPDATE_WAIT_MS);
+    return;
+  }
+  splashShowing = false;
+  splash.classList.remove('is-updating'); // the reload did not come in time: carry on as usual
+  showScreen('safety');                  // shown under the splash
+  splash.classList.add('is-leaving');    // which fades out on top of it
+  $('safety-title').focus({ preventScroll: true }); // screen readers start at the heading
+  setTimeout(() => splash.remove(), SPLASH_LEAVE_MS + 50);
+}
+
+// ---------- Practice count, delete data ----------
 
 function renderCount() {
   const n = store.getCount();
@@ -262,10 +302,7 @@ function renderCount() {
   $('practice-count-text').textContent = n === 1 ? 'תרגול אחד הושלם' : ' תרגולים הושלמו';
 }
 
-$('safety-ok').addEventListener('click', () => {
-  store.markSafetySeen();
-  showScreen('home');
-});
+$('safety-ok').addEventListener('click', () => showScreen('home'));
 
 $('delete-btn').addEventListener('click', () => {
   if (!deleteDialog.open) deleteDialog.showModal();
@@ -273,21 +310,20 @@ $('delete-btn').addEventListener('click', () => {
 $('delete-cancel').addEventListener('click', () => deleteDialog.close());
 $('delete-confirm').addEventListener('click', () => {
   deleteDialog.close();
-  store.clearAll();
+  store.clearAll();   // the practice count only; we stay on the home screen
   renderCount();
-  showScreen('safety');
 });
 // Esc on the delete dialog = cancel (the browser's default close, no change).
 
 // ---------- Service worker (offline + updates) ----------
 // A new version (see VERSION in sw.js) downloads in the background and waits.
-// It is switched on only here, right after the app opens, and only while the home or
-// safety screen is showing: then the page reloads once. Never during a practice.
+// It is switched on only here, right at the start of the app (during the splash, before the
+// safety screen), and the page reloads once. Never during a practice.
 // (A practice does not need the cache anyway: all audio is already in memory as blobs.)
 let updating = false;
 
 function canUpdateNow() {
-  return !practice.active && (!screens.home.hidden || !screens.safety.hidden);
+  return !practice.active && (splashShowing || !screens.home.hidden || !screens.safety.hidden);
 }
 
 async function setUpServiceWorker() {
@@ -300,6 +336,8 @@ async function setUpServiceWorker() {
     // Only a version that was already waiting when the app opened is switched on now.
     if (reg.waiting && navigator.serviceWorker.controller && canUpdateNow()) {
       updating = true;
+      // Only the dark background stays until the reload, so the splash animation plays once, cleanly.
+      if (splashShowing) splash.classList.add('is-updating');
       reg.waiting.postMessage('skip-waiting');
     }
   } catch (e) {
@@ -307,7 +345,8 @@ async function setUpServiceWorker() {
   }
 }
 
+store.removeOldKeys();
 renderCount();
-showScreen(store.isSafetySeen() ? 'home' : 'safety');
-loadAudio(); // preloads in the background, also while the safety screen is shown
-setUpServiceWorker();
+setUpServiceWorker(); // first: a waiting update reloads the page now, during the splash
+runSplash();          // splash → safety screen; every launch
+loadAudio();          // preloads in parallel with the splash and the safety screen, never delays them

@@ -5,9 +5,9 @@
 // add it to FILES as well.
 //
 // Update flow: the new version installs in the background and waits. It takes over only
-// when the app is opened again (js/app.js asks it to, on the home / safety screen only).
+// when the app is opened again (js/app.js asks it to, right at the start, during the splash).
 
-const VERSION = 'v1';
+const VERSION = 'v3';
 const CACHE = 'neshima-' + VERSION;
 
 const FILES = [
@@ -29,7 +29,7 @@ const FILES = [
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/icon-maskable-512.png',
-  'icons/apple-touch-icon.png',
+  // icons/apple-touch-icon.png is embedded in index.html (data:), so it is not fetched or cached.
 ];
 
 // Install: download everything, bypassing the HTTP cache. One failure = no install
