@@ -261,7 +261,7 @@ const SPLASH_REST_MS = 200;          // final frame (= the app icon) holds a mom
 const SPLASH_REDUCED_REST_MS = 600;  // reduced motion: 600 ms fade + 600 ms = 1.2 s
 const SPLASH_LEAVE_MS = 300;         // must match --sp-leave in design/tokens.css
 const SPLASH_FALLBACK_MS = 4000;     // if animationend never arrives (e.g. opened in the background)
-const UPDATE_WAIT_MS = 3000;         // an update reload is under way: hold the final frame this long at most
+const UPDATE_WAIT_MS = 3000;         // an update reload is under way: wait this long at most (dark background only)
 const splash = $('splash');
 let splashShowing = true;
 
@@ -277,8 +277,9 @@ function runSplash() {
 
 function leaveSplash(force) {
   if (!splashShowing) return;
-  // A waiting version is being switched on and the page is about to reload: stay on the final
-  // frame, so the splash and the safety screen do not show twice in a row.
+  // A waiting version is being switched on and the page is about to reload: the splash content is
+  // hidden (is-updating, dark background only); wait for the reload, so the splash and the safety
+  // screen do not show twice in a row.
   if (updating && force !== true) {
     setTimeout(() => leaveSplash(true), UPDATE_WAIT_MS);
     return;

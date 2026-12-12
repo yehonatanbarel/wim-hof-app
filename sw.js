@@ -7,7 +7,7 @@
 // Update flow: the new version installs in the background and waits. It takes over only
 // when the app is opened again (js/app.js asks it to, right at the start, during the splash).
 
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = 'neshima-' + VERSION;
 
 const FILES = [

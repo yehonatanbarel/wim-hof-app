@@ -316,7 +316,7 @@
               <tr><th dir="ltr">default-src 'self'</th><td>ברירת מחדל: רק מהאתר עצמו.</td></tr>
               <tr><th dir="ltr">script-src 'self'</th><td>סקריפטים רק מקבצים באתר. בלי inline ובלי eval, כך שגם טקסט זדוני שהגיע לדף לא ירוץ.</td></tr>
               <tr><th dir="ltr">style-src 'self'</th><td>עיצוב רק מקבצי CSS. גם לא מאפיין <code>style</code> ב-HTML.</td></tr>
-              <tr><th dir="ltr">img-src 'self'</th><td>תמונות רק מהאתר. אם האייפון יחסום את האייקון המוטמע, יתווסף כאן <code>data:</code> (בכפוף לאישור).</td></tr>
+              <tr><th dir="ltr">img-src 'self'</th><td>תמונות רק מהאתר. האייקון המוטמע של האייפון עובד גם בלי <code>data:</code> כאן, ולכן הוא לא נוסף. בדפדפן במחשב מופיעה שגיאת CSP על האייקון הזה: ידועה ולא מזיקה, כי רק האייפון משתמש בו.</td></tr>
               <tr><th dir="ltr">media-src 'self' blob:</th><td>שמע רק מהאתר, או מ-Blob שהאפליקציה עצמה יצרה מהקבצים שלה.</td></tr>
               <tr><th dir="ltr">connect-src 'self'</th><td>אין לאן לשלוח מידע מחוץ לאתר.</td></tr>
               <tr><th dir="ltr">object-src 'none'</th><td>בלי תוספים (plugins).</td></tr>
@@ -452,7 +452,7 @@
       <details class="decision"><summary>מסך פתיחה באורך קבוע</summary>
         <p>כ-2.9 שנ', לא תלוי בטעינת השמע (שנטענת במקביל) ואי אפשר לדלג עליו. אנימציה ב-<code>transform</code> ו-<code>opacity</code> בלבד, כדי שתהיה חלקה גם ב-Safari: הזוהר הוא שכבה מטושטשת מראש, ולא <code>filter</code> מונפש.</p></details>
       <details class="decision"><summary>אייקון האייפון מוטמע ב-HTML</summary>
-        <p>האתר נעול ב-Vercel Authentication, והאייפון מוריד את האייקון בבקשה נפרדת בלי עוגיות ההתחברות. במקום תמונה הוא קיבל את מסך ההתחברות, והציג את האות "נ". האייקון המוטמע לא דורש בקשה.</p></details>
+        <p>האתר נעול ב-Vercel Authentication, והאייפון מוריד את האייקון בבקשה נפרדת בלי עוגיות ההתחברות. במקום תמונה הוא קיבל את מסך ההתחברות, והציג את האות "נ". האייקון המוטמע לא דורש בקשה, ועובד באייפון בלי שום שינוי ב-CSP (<code>img-src</code> נשאר <code>'self'</code>).</p></details>
       <details class="decision"><summary>השמע נטען ל-Blob, ולכן <code>media-src blob:</code></summary>
         <p>כך יודעים בוודאות שכל הקבצים נטענו לפני ש"התחל" פעיל, ואין עצירות באמצע. זו ההחלשה היחידה של ה-CSP, והיא אושרה במפורש.</p></details>
       <details class="decision"><summary>חלון היציאה משהה את התרגול</summary>
